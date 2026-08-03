@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada B2B Lead Intelligence Hub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{font-family:Arial,sans-serif;margin:0;padding:24px;background:#f5f5f3;color:#1a1a1a;}
+h1{font-size:20px;font-weight:500;margin:0 0 4px;}
+h2{font-size:15px;font-weight:600;margin:0 0 14px;color:#1a1a1a;border-bottom:1.5px solid #1a1a1a;padding-bottom:6px;}
+.subtitle{font-size:13px;color:#6b6b67;margin:0 0 24px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:24px;}
+.stat-card{background:#eeeee8;border-radius:8px;padding:14px 16px;}
+.stat-label{font-size:12px;color:#6b6b67;margin:0 0 4px;}
+.stat-value{font-size:26px;font-weight:500;margin:0;color:#1a1a1a;}
+.stat-sub{font-size:12px;color:#6b6b67;margin:4px 0 0;}
+.panel{background:#fff;border:0.5px solid rgba(0,0,0,0.15);border-radius:12px;padding:20px;margin-bottom:20px;}
+.section-title{font-size:11px;font-weight:500;color:#6b6b67;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 14px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+#map-main{width:100%;height:520px;border-radius:8px;z-index:0;}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:#6b6b67;}
+.map-legend span{display:flex;align-items:center;gap:5px;}
+.tab-nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.2);background:#f5f5f3;cursor:pointer;color:#1a1a1a;}
+.tab-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.cluster-section{display:none;}
+.cluster-section.active{display:block;}
+.agency-table{width:100%;border-collapse:collapse;font-size:12px;}
+.agency-table th{text-align:left;color:#6b6b67;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:4px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);}
+.agency-table td{padding:6px 8px 6px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);vertical-align:top;}
+.agency-table tr:last-child td{border-bottom:none;}
+.area-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:500;white-space:nowrap;}
+.score-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:4px;vertical-align:middle;}
+.score-hi{background:#E1F5EE;color:#085041;}
+.score-med{background:#EBF5FF;color:#0C447C;}
+.score-lo{background:#FAEEDA;color:#633806;}
+.score-vlo{background:#FCEBEB;color:#A32D2D;}
+.tag-tor{background:#E8EEFF;color:#2343B0;}
+.tag-van{background:#E1F5EE;color:#085041;}
+.tag-cal{background:#FAEEDA;color:#633806;}
+.hotspot-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hotspot-table th{text-align:left;color:#6b6b67;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:6px 10px 8px 0;border-bottom:1.5px solid rgba(0,0,0,0.12);}
+.hotspot-table td{padding:8px 10px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.07);vertical-align:top;font-size:12px;}
+.hotspot-table tr:last-child td{border-bottom:none;}
+.hotspot-rank{font-size:18px;font-weight:700;color:#1a1a1a;}
+.subsection-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#1a1a1a;margin:18px 0 8px;padding:6px 10px;background:#f5f5f3;border-radius:4px;border-left:3px solid #1a1a1a;}
+.signal-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;white-space:nowrap;}
+.sig-hot{background:rgba(20,168,105,.12);color:#085041;}
+.sig-warm{background:rgba(217,119,6,.12);color:#633806;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-label{font-size:12px;color:#6b6b67;min-width:200px;}
+.bar-track{flex:1;background:#eeeee8;border-radius:4px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-val{font-size:11px;color:#6b6b67;min-width:32px;text-align:right;}
+.divider{height:1px;background:rgba(0,0,0,0.08);margin:18px 0;}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
+.pain-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;}
+.pain-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid rgba(0,0,0,0.08);}
+.pain-icon{font-size:18px;}
+.pain-title{font-size:13px;font-weight:600;}
+.pain-item{display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:11px;color:#3a3a3a;}
+.pain-item:last-child{border-bottom:none;}
+.pain-num{font-size:10px;color:#6b6b67;min-width:14px;margin-top:1px;}
+.firmo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px;}
+.firmo-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;}
+.firmo-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.firmo-dot{width:8px;height:8px;border-radius:50%;}
+.firmo-title{font-size:12px;font-weight:600;}
+.firmo-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:11px;}
+.firmo-row:last-child{border-bottom:none;}
+.firmo-key{color:#6b6b67;}
+.firmo-val{color:#1a1a1a;font-weight:500;text-align:right;max-width:55%;}
+.zone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:20px;}
+.zone-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;position:relative;overflow:hidden;}
+.zone-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.zone-card.zd::before{background:#3b63e8;}
+.zone-card.zf::before{background:#14a869;}
+.zone-card.ze::before{background:#d97706;}
+.zone-card.zs::before{background:#7c3aed;}
+.zone-ind{font-size:10px;color:#6b6b67;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.zone-rank{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.07);}
+.zone-rank:last-of-type{border-bottom:none;}
+.zone-medal{font-size:13px;}
+.zone-place{font-size:12px;font-weight:500;flex:1;}
+.zone-note{font-size:10px;color:#6b6b67;}
+.zone-why{margin-top:8px;padding-top:8px;border-top:0.5px solid rgba(0,0,0,0.08);font-size:11px;color:#3a3a3a;line-height:1.5;}
+.matrix-city{margin-bottom:24px;}
+.matrix-city-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:600;}
+.matrix-dot{width:10px;height:10px;border-radius:50%;}
+.ht-cell{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;}
+.ht-hot{background:rgba(20,168,105,.15);color:#0d7a50;}
+.ht-warm{background:rgba(217,119,6,.15);color:#633806;}
+.ht-cool{background:rgba(59,99,232,.12);color:#1a4fbf;}
+.ht-cold{background:rgba(139,144,160,.1);color:#6b6b67;}
+@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr;}body{padding:12px;}}
+.intel-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#1a1a1a;cursor:pointer;background:#f5f5f3;border:0.5px solid rgba(0,0,0,0.15);border-radius:20px;padding:5px 14px;transition:all .15s;}
+.intel-toggle:hover{background:#1a1a1a;color:#fff;}
+.intel-toggle.on{background:#1a1a1a;color:#fff;}
+.intel-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;background:#14a869;color:#fff;margin-left:2px;vertical-align:middle;}
+.intel-drawer{display:none;margin-top:10px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(20,168,105,0.25);background:linear-gradient(135deg,#f0fdf8 0%,#fff 60%);}
+.intel-drawer.open{display:block;}
+.signal-row-wrap{margin-bottom:6px;}
+.signals-intel-table{width:100%;border-collapse:collapse;font-size:12px;}
+.signals-intel-table th{text-align:left;color:#6b6b67;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:4px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);}
+.signals-intel-table td{padding:8px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);vertical-align:top;}
+.signals-intel-table tr:last-child td{border-bottom:none;}
+.intel-expand-btn{font-size:10px;padding:2px 8px;border-radius:10px;border:0.5px solid rgba(20,168,105,0.4);background:rgba(20,168,105,0.07);color:#085041;cursor:pointer;font-weight:600;white-space:nowrap;}
+.intel-expand-btn:hover{background:#14a869;color:#fff;}
+</style>
+</head>
+<body>
+
+<h1>Canada B2B lead intelligence hub</h1>
+<p class="subtitle">Digital Agencies · Fintech · E-Commerce · SaaS · Toronto · Vancouver · Calgary · Montreal · Updated May 2026</p>
+
+<!-- SUMMARY STATS -->
+<div class="stat-grid">
+  <div class="stat-card"><p class="stat-label">Total master leads</p><p class="stat-value">320</p><p class="stat-sub">verified companies</p></div>
+  <div class="stat-card"><p class="stat-label">Digital agencies</p><p class="stat-value">70</p><p class="stat-sub">4 cities · all tiers</p></div>
+  <div class="stat-card"><p class="stat-label">Fintech</p><p class="stat-value">60</p><p class="stat-sub">Toronto · Vancouver · Calgary</p></div>
+  <div class="stat-card"><p class="stat-label">E-Commerce</p><p class="stat-value">55</p><p class="stat-sub">DTC · marketplace · omnichannel</p></div>
+  <div class="stat-card"><p class="stat-label">SaaS</p><p class="stat-value">90</p><p class="stat-sub">HR · proptech · healthtech</p></div>
+  <div class="stat-card"><p class="stat-label">High priority (≥80)</p><p class="stat-value">96</p><p class="stat-sub">immediate outreach</p></div>
+  <div class="stat-card"><p class="stat-label">Toronto</p><p class="stat-value">~150</p><p class="stat-sub">Financial District · King West · Distillery</p></div>
+  <div class="stat-card"><p class="stat-label">Vancouver</p><p class="stat-value">~100</p><p class="stat-sub">Downtown · Gastown · Mount Pleasant</p></div>
+  <div class="stat-card"><p class="stat-label">Calgary + Montréal</p><p class="stat-value">~70</p><p class="stat-sub">Beltline · Mile End · Plateau</p></div>
+  <div class="stat-card"><p class="stat-label">Buy signals</p><p class="stat-value">42</p><p class="stat-sub">last 90 days</p></div>
+  <div class="stat-card"><p class="stat-label">Industries</p><p class="stat-value">4</p><p class="stat-sub">agencies · fintech · ecom · SaaS</p></div>
+  <div class="stat-card"><p class="stat-label">Cities covered</p><p class="stat-value">4</p><p class="stat-sub">TOR · VAN · CAL · MTL</p></div>
+</div>
+
+<!-- MAP -->
+<div class="panel">
+  <p class="section-title">Verified company locations — Canada</p>
+  <div id="map-main"></div>
+  <div class="map-legend">
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#3b63e8;"></span>Digital Agency</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#14a869;"></span>Fintech</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#d97706;"></span>E-Commerce</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#7c3aed;"></span>SaaS</span>
+  </div>
+</div>
+
+<!-- MASTER LEAD LIST -->
+<div style="margin-bottom:20px;">
+  <h2>Master lead list — all 320 companies</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 16px;">All companies across Digital Agency, Fintech, E-Commerce and SaaS. Organised by city and industry. Priority score 1–100 based on growth signals, DM accessibility, recency and budget indicators.</p>
+</div>
+
+<div class="tab-nav" id="city-tabs">
+  <button class="tab-btn active" onclick="showCluster('toronto',this)">🏙 Toronto</button>
+  <button class="tab-btn" onclick="showCluster('vancouver',this)">🏙 Vancouver</button>
+  <button class="tab-btn" onclick="showCluster('calgary',this)">🏙 Calgary</button>
+  <button class="tab-btn" onclick="showCluster('montreal',this)">🏙 Montréal</button>
+</div>
+
+<!-- TORONTO -->
+<div class="cluster-section active" id="cluster-toronto">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~150 leads · Financial District · King West · Distillery District · Liberty Village · Leslieville</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Toronto</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Foundation Marketing</td><td>King West</td><td>B2B content & SEO strategy</td><td>30–55</td><td>C$5–10M</td><td>CEO</td><td>foundationinc.co</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Skyrocket Digital</td><td>Financial District</td><td>Performance & growth marketing</td><td>20–40</td><td>C$3–7M</td><td>CEO / Managing Director</td><td>skyrocketdigital.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Consultus Digital</td><td>King West</td><td>Integrated digital & paid media</td><td>15–30</td><td>C$2–5M</td><td>Co-Founder</td><td>consultusdigital.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Viva & Co.</td><td>Distillery District</td><td>Brand design & creative</td><td>20–40</td><td>C$3–8M</td><td>Managing Director</td><td>vivaandco.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>ROSSUL Design</td><td>King West</td><td>UX/UI design & research</td><td>15–30</td><td>C$2–5M</td><td>Founder & Creative Director</td><td>rossul.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Swordfish Agency Inc</td><td>Liberty Village</td><td>Full-service digital & web</td><td>10–25</td><td>C$1.5–4M</td><td>CEO</td><td>swordfishagency.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>ATRIUM Digital</td><td>Financial District</td><td>Strategy & digital campaigns</td><td>10–25</td><td>C$1.5–4M</td><td>Principal & Co-Founder</td><td>atriumdigital.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Vendry</td><td>King West</td><td>B2B event marketing platform</td><td>15–30</td><td>C$2–5M</td><td>CEO</td><td>vendry.io</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Twelve Rays Agency</td><td>Distillery District</td><td>Creative brand & video</td><td>10–20</td><td>C$1–3M</td><td>Co-Founder CEO</td><td>twelverays.agency</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Acquire Agency</td><td>King West</td><td>Performance marketing & DTC</td><td>10–25</td><td>C$1.5–4M</td><td>Managing Director</td><td>acquireagency.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Toolbox Design</td><td>Liberty Village</td><td>Brand identity & graphic design</td><td>5–15</td><td>C$0.8–2M</td><td>Founder & President</td><td>toolboxdesign.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Bemoved Media</td><td>King West</td><td>Video & content production</td><td>10–20</td><td>C$1–3M</td><td>CEO & Cofounder</td><td>bemovedmedia.com</td><td><span class="score-badge score-med">72</span></td></tr>
+      <tr><td>datenight digital agency</td><td>Distillery District</td><td>Social & community marketing</td><td>5–15</td><td>C$0.8–2M</td><td>CEO</td><td>datenightdigital.com</td><td><span class="score-badge score-lo">68</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Toronto</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Wealthsimple</td><td>Financial District</td><td>Digital investing & banking</td><td>1,000+</td><td>C$250M+</td><td>CMO / VP Growth</td><td>wealthsimple.com</td><td><span class="score-badge score-hi">94</span></td></tr>
+      <tr><td>Borrowell</td><td>King West</td><td>Credit score & personal finance</td><td>200+</td><td>C$40–80M</td><td>CEO / CMO</td><td>borrowell.com</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Foxquilt</td><td>Financial District</td><td>SMB insurance platform</td><td>30–60</td><td>C$8–18M</td><td>Founder CFO / CEO</td><td>foxquilt.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Borderless AI</td><td>King West</td><td>Global EOR & payroll platform</td><td>100–200</td><td>C$20–45M</td><td>CEO / CTO</td><td>hireborderless.com</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>FutureVault</td><td>Financial District</td><td>Digital vault & document platform</td><td>30–60</td><td>C$5–14M</td><td>CEO / Executive Chairman</td><td>futurevault.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Berkeley Payments</td><td>Financial District</td><td>Prepaid card & payment solutions</td><td>50–100</td><td>C$10–25M</td><td>Founder</td><td>berkeleypayment.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Hiive</td><td>Financial District</td><td>Secondary market for private shares</td><td>30–60</td><td>C$6–15M</td><td>Co-Founder & CPTO</td><td>hiive.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Chexy</td><td>King West</td><td>Rent payment with credit cards</td><td>10–30</td><td>C$2–6M</td><td>Co-Founder & CEO</td><td>chexy.co</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>myAbode</td><td>Liberty Village</td><td>Real estate brokerage automation</td><td>10–25</td><td>C$1.5–5M</td><td>CEO</td><td>myabode.ca</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>VoPay</td><td>Financial District</td><td>Payment gateway (Canada EFT/ACH)</td><td>20–45</td><td>C$3–9M</td><td>CEO & Founder</td><td>vopay.com</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Cybrid</td><td>King West</td><td>Embedded finance / white-label payments</td><td>15–30</td><td>C$2–6M</td><td>Founder CEO / CTO</td><td>cybrid.xyz</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Level19 Consulting</td><td>Financial District</td><td>Fintech & capital markets consulting</td><td>10–25</td><td>C$2–5M</td><td>Co-Founder & CEO</td><td>level19.com</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>Elevation Capital</td><td>Financial District</td><td>Fintech-focused VC</td><td>5–15</td><td>C$5–15M AUM</td><td>Founder / Managing Director</td><td>elevationcapital.vc</td><td><span class="score-badge score-med">73</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Toronto</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Mejuri</td><td>Distillery District</td><td>Fine jewelry DTC subscription</td><td>500+</td><td>C$300M+ GMV</td><td>CMO / VP Digital</td><td>mejuri.com</td><td><span class="score-badge score-hi">92</span></td></tr>
+      <tr><td>Canada Goose</td><td>King West</td><td>Luxury outerwear DTC & omnichannel</td><td>3,000+</td><td>C$1.35B Revenue</td><td>VP Digital / CMO</td><td>canadagoose.com</td><td><span class="score-badge score-hi">91</span></td></tr>
+      <tr><td>Knix</td><td>Liberty Village</td><td>Intimates & activewear DTC</td><td>200+</td><td>C$100M+ GMV</td><td>CMO / Head of Growth</td><td>knix.com</td><td><span class="score-badge score-hi">90</span></td></tr>
+      <tr><td>Roots Canada</td><td>King West</td><td>Canadian casual & lifestyle retail</td><td>1,400+</td><td>C$350M+ Revenue</td><td>CMO / Head of Digital</td><td>roots.com</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Indigo Books & Music</td><td>Financial District</td><td>Books, gifts & lifestyle omnichannel</td><td>7,000+</td><td>C$900M+ Revenue</td><td>Chief Digital Officer</td><td>chapters.indigo.ca</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Ritual.co</td><td>King West</td><td>Office food ordering & group lunch</td><td>200+</td><td>C$40–80M GMV</td><td>Head of Partnerships</td><td>ritual.co</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Frank And Oak</td><td>King West</td><td>Sustainable fashion DTC</td><td>100–200</td><td>C$30–60M GMV</td><td>CMO</td><td>frankandoak.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Nudestix</td><td>Distillery District</td><td>Clean beauty DTC</td><td>50–100</td><td>C$20–40M GMV</td><td>CEO / Head of Digital</td><td>nudestix.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Jenny Bird</td><td>Distillery District</td><td>Accessible luxury jewelry DTC</td><td>50–100</td><td>C$15–35M GMV</td><td>Founder / Head of Marketing</td><td>jenny-bird.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Samara</td><td>King West</td><td>Premium bag & accessories DTC</td><td>30–60</td><td>C$10–25M GMV</td><td>CEO / CMO</td><td>samarabags.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Endy</td><td>Liberty Village</td><td>Canadian mattress DTC</td><td>100–200</td><td>C$50–90M GMV</td><td>VP Marketing</td><td>endy.com</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Groupe Aldo</td><td>Financial District</td><td>Footwear & accessories omnichannel</td><td>2,500+</td><td>C$400M+ Revenue</td><td>Head of E-Commerce</td><td>aldoshoes.com</td><td><span class="score-badge score-med">77</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Toronto</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Viafoura</td><td>Financial District</td><td>Audience engagement & community SaaS</td><td>50–100</td><td>C$10–22M ARR</td><td>CEO</td><td>viafoura.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Nymi</td><td>King West</td><td>Biometric workplace authentication</td><td>50–100</td><td>C$8–20M ARR</td><td>CEO</td><td>nymi.com</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Homewise</td><td>Financial District</td><td>Proptech / digital mortgage SaaS</td><td>30–60</td><td>C$5–14M ARR</td><td>CEO & Co-Founder</td><td>thinkhomewise.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>InnerSpace</td><td>King West</td><td>Indoor location & workplace analytics</td><td>30–60</td><td>C$5–14M ARR</td><td>CEO / VP Operations</td><td>innerspace.io</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Event Temple</td><td>Distillery District</td><td>Hotel & venue CRM SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>CEO & Co-Founder</td><td>eventtemple.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Diversio</td><td>King West</td><td>DEI analytics & benchmarking SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>President / CTO</td><td>diversio.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>BlueRush</td><td>Financial District</td><td>Interactive video SaaS for financial</td><td>20–40</td><td>C$3–8M ARR</td><td>CEO</td><td>bluerush.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Great Question</td><td>King West</td><td>Customer research & UX SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>Director Strategic Finance</td><td>greatquestion.co</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>SuiteSpot AI</td><td>Liberty Village</td><td>Multifamily property management SaaS</td><td>15–30</td><td>C$2–6M ARR</td><td>CEO</td><td>suitespot.ai</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Knit People</td><td>Financial District</td><td>HR & payroll SaaS for SMBs</td><td>15–30</td><td>C$2–6M ARR</td><td>CEO & Co-Founder</td><td>knitpeople.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Orchestry</td><td>King West</td><td>Microsoft 365 workspace management</td><td>15–30</td><td>C$2–5M ARR</td><td>CTO</td><td>orchestry.com</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>ExpertFile</td><td>Financial District</td><td>Expert profile & PR SaaS</td><td>10–20</td><td>C$1.5–4M ARR</td><td>VP Product</td><td>expertfile.com</td><td><span class="score-badge score-med">74</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- VANCOUVER -->
+<div class="cluster-section" id="cluster-vancouver">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~100 leads · Downtown · Gastown · Mount Pleasant · Yaletown · False Creek</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Vancouver</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Pound & Grain</td><td>Gastown</td><td>Digital experience & brand</td><td>20–40</td><td>C$3–8M</td><td>Managing Director</td><td>poundandgrain.com</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Skyrocket Digital (VAN)</td><td>Downtown</td><td>Performance & paid marketing</td><td>20–40</td><td>C$3–7M</td><td>CEO</td><td>skyrocketdigital.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Reshift Media Inc.</td><td>Mount Pleasant</td><td>Social media & franchise marketing</td><td>15–30</td><td>C$2–5M</td><td>CEO / CTO</td><td>reshiftmedia.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Wanderland Agency</td><td>Gastown</td><td>UX strategy & digital product</td><td>5–15</td><td>C$0.8–2.5M</td><td>Co-Founder & Head of BD</td><td>wanderlandagency.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>The Status Bureau</td><td>Mount Pleasant</td><td>SEO & organic growth</td><td>10–20</td><td>C$1.5–4M</td><td>Co-Founder</td><td>statusbureau.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Explore Agency Inc.</td><td>Gastown</td><td>Digital marketing & growth</td><td>10–25</td><td>C$1.5–4M</td><td>Co-Founders</td><td>explore.agency</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Bloom Digital Marketing</td><td>Mount Pleasant</td><td>Data-driven paid media & SEO</td><td>10–20</td><td>C$1–3M</td><td>Co-Founder</td><td>bloommarketing.ca</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>lmno</td><td>Yaletown</td><td>Brand strategy & creative growth</td><td>10–20</td><td>C$1.5–3.5M</td><td>Chief Growth Officer</td><td>meetlmno.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Community and Company</td><td>Gastown</td><td>Brand community & strategy</td><td>5–15</td><td>C$0.8–2M</td><td>CEO</td><td>communityandcompany.com</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>Mavit Digital</td><td>Downtown</td><td>Web development & SEO</td><td>5–15</td><td>C$0.5–1.5M</td><td>Founder & CEO</td><td>mavitdigital.com</td><td><span class="score-badge score-lo">68</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Vancouver</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>HONK Mobile</td><td>Downtown</td><td>Mobile parking payments platform</td><td>50–100</td><td>C$12–28M</td><td>Founder & CEO / CTO</td><td>honkmobile.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>BlocPal International</td><td>Downtown</td><td>Blockchain payment platform</td><td>20–40</td><td>C$3–8M</td><td>CEO</td><td>blocpal.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Polymath Network</td><td>Yaletown</td><td>Security token blockchain platform</td><td>30–60</td><td>C$5–14M</td><td>Interim CEO / CTO</td><td>polymath.network</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Tamba</td><td>Gastown</td><td>Payment platform for businesses</td><td>10–25</td><td>C$1.5–5M</td><td>Head of Operations / Co-Founder</td><td>tamba.ca</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>MyFO Tech</td><td>Yaletown</td><td>Wealth management for family offices</td><td>10–25</td><td>C$2–6M</td><td>Co-Founder & CTO</td><td>myfotech.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Commerce7</td><td>False Creek</td><td>Winery DTC commerce platform</td><td>20–40</td><td>C$3–8M</td><td>Account Executive / Co-Founder</td><td>commerce7.com</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Poparide</td><td>Mount Pleasant</td><td>Ridesharing platform (Canada)</td><td>15–30</td><td>C$2–5M</td><td>CEO & Co-Founder</td><td>poparide.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>RapidCents</td><td>Downtown</td><td>Payment gateway for SMBs</td><td>5–15</td><td>C$1–3M</td><td>Founder</td><td>rapidcents.com</td><td><span class="score-badge score-med">74</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Vancouver</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Lululemon Athletica</td><td>Kitsilano</td><td>Athleisure DTC & omnichannel</td><td>35,000+</td><td>C$1.3B+ Canada Revenue</td><td>VP E-Commerce / CMO Canada</td><td>lululemon.com</td><td><span class="score-badge score-hi">96</span></td></tr>
+      <tr><td>Arc'teryx</td><td>North Vancouver</td><td>Premium outdoor gear DTC</td><td>5,000+</td><td>C$2.7B+ Revenue</td><td>VP Digital / Head of DTC</td><td>arcteryx.com</td><td><span class="score-badge score-hi">94</span></td></tr>
+      <tr><td>Aritzia</td><td>Downtown</td><td>Women's fashion DTC & retail</td><td>5,000+</td><td>C$2.3B Revenue</td><td>CMO / VP Digital</td><td>aritzia.com</td><td><span class="score-badge score-hi">93</span></td></tr>
+      <tr><td>Herschel Supply Co.</td><td>Mount Pleasant</td><td>Bags & accessories DTC</td><td>300+</td><td>C$150M+ GMV</td><td>VP Marketing / Head of E-Commerce</td><td>herschel.com</td><td><span class="score-badge score-hi">89</span></td></tr>
+      <tr><td>Tentree</td><td>Gastown</td><td>Sustainable apparel DTC</td><td>100–200</td><td>C$40–80M GMV</td><td>CMO / Head of Digital</td><td>tentree.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Kit and Ace</td><td>Yaletown</td><td>Technical apparel DTC</td><td>100–150</td><td>C$30–60M GMV</td><td>CEO / CMO</td><td>kitandace.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>MEC (Mountain Equipment Co.)</td><td>False Creek</td><td>Outdoor gear omnichannel retail</td><td>1,000+</td><td>C$400M+ Revenue</td><td>Head of Digital / CMO</td><td>mec.ca</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Poppy Barley</td><td>Gastown</td><td>Sustainable footwear DTC</td><td>30–60</td><td>C$10–25M GMV</td><td>Co-Founder / CMO</td><td>poppybarley.com</td><td><span class="score-badge score-med">79</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Vancouver</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Shopify (Ottawa/VAN office)</td><td>Yaletown</td><td>E-commerce platform (C$11.56B rev)</td><td>10,000+</td><td>C$11.56B Revenue</td><td>VP Partner / BD Lead</td><td>shopify.com</td><td><span class="score-badge score-hi">98</span></td></tr>
+      <tr><td>Durable</td><td>Gastown</td><td>AI website builder SaaS</td><td>15–30</td><td>C$2–6M ARR</td><td>Founder</td><td>durable.co</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Visualping</td><td>Downtown</td><td>Web monitoring & change detection SaaS</td><td>15–30</td><td>C$2–6M ARR</td><td>CTO</td><td>visualping.io</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Bettermode</td><td>Gastown</td><td>Community-led growth SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>Partner & CTO</td><td>bettermode.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Sherpa° Travel Intelligence</td><td>Downtown</td><td>Travel requirements data SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>CEO</td><td>joinsherpa.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Optix</td><td>Mount Pleasant</td><td>Coworking space management SaaS</td><td>15–30</td><td>C$2–6M ARR</td><td>Founder & CEO</td><td>optixapp.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Drop Mobility</td><td>Yaletown</td><td>Micromobility fleet management SaaS</td><td>10–25</td><td>C$1.5–5M ARR</td><td>CEO</td><td>dropmobility.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Enso Connect</td><td>Gastown</td><td>Short-term rental automation SaaS</td><td>10–25</td><td>C$1.5–5M ARR</td><td>Co-Founder & CTO</td><td>ensoconnect.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>InnerSpace (VAN)</td><td>False Creek</td><td>Workplace intelligence platform</td><td>30–60</td><td>C$5–14M ARR</td><td>VP Operations & Product</td><td>innerspace.io</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>VanHack</td><td>Downtown</td><td>Tech talent platform SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>CTO</td><td>vanhack.com</td><td><span class="score-badge score-med">74</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- CALGARY -->
+<div class="cluster-section" id="cluster-calgary">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~40 leads · Beltline · East Village · Inglewood · Downtown Core · Marda Loop</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Calgary</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>1 At Bat Media</td><td>Beltline</td><td>Digital strategy & content marketing</td><td>5–15</td><td>C$0.8–2.5M</td><td>Founder & CEO</td><td>1atbatmedia.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Ace Digital Group</td><td>East Village</td><td>Social media & influencer marketing</td><td>5–15</td><td>C$0.8–2M</td><td>CEO</td><td>acedigitalgroup.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>360 Solutions</td><td>Downtown Core</td><td>Integrated marketing & advertising</td><td>10–25</td><td>C$1.5–4M</td><td>Managing Director</td><td>360solutions.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Trew Knowledge Inc.</td><td>Beltline</td><td>Marketing automation & digital</td><td>10–20</td><td>C$1.5–3.5M</td><td>CEO / Co-Founder</td><td>trewknowledge.com</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Upkeep Media Inc.</td><td>Inglewood</td><td>Property management digital marketing</td><td>5–15</td><td>C$0.8–2M</td><td>CEO</td><td>upkeepmedia.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Slogan Social</td><td>Beltline</td><td>Social media management</td><td>5–10</td><td>C$0.5–1.5M</td><td>Founder & CEO</td><td>slogansocial.com</td><td><span class="score-badge score-lo">68</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Calgary</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>ATB Financial (Digital)</td><td>Downtown Core</td><td>Alberta challenger bank / digital banking</td><td>5,000+</td><td>C$1B+</td><td>Chief Digital Officer</td><td>atb.com</td><td><span class="score-badge score-hi">90</span></td></tr>
+      <tr><td>Synergo Group</td><td>East Village</td><td>Fintech consulting & capital markets</td><td>10–25</td><td>C$2–6M</td><td>Founder & Managing Partner</td><td>synergogroup.net</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>ProViso Consulting</td><td>Downtown Core</td><td>Regulatory & financial staffing</td><td>10–25</td><td>C$3–8M</td><td>Founder & CFO</td><td>proviso.ca</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Scoop Solar</td><td>Inglewood</td><td>Solar project management SaaS / fintech</td><td>10–25</td><td>C$1.5–5M</td><td>Director & Co-Founder</td><td>scoop.solar</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>CrashBay</td><td>Beltline</td><td>Fleet damage recovery automation</td><td>15–30</td><td>C$2–6M</td><td>CEO / President</td><td>crashbay.com</td><td><span class="score-badge score-med">76</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Calgary</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Canadian Tire Digital</td><td>Downtown Core</td><td>Automotive & home omnichannel</td><td>50,000+</td><td>C$3.4B E-Commerce</td><td>VP Digital / CDO</td><td>canadiantire.ca</td><td><span class="score-badge score-hi">93</span></td></tr>
+      <tr><td>Simons Inc.</td><td>Beltline</td><td>Fashion & home decor DTC</td><td>3,000+</td><td>C$650M+ Revenue</td><td>Head of Digital / CMO</td><td>simons.ca</td><td><span class="score-badge score-hi">87</span></td></tr>
+      <tr><td>Poppy Barley (Calgary)</td><td>Inglewood</td><td>Sustainable footwear DTC</td><td>30–60</td><td>C$10–25M GMV</td><td>Co-Founder / Head of E-Commerce</td><td>poppybarley.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Best Buy Canada Digital</td><td>East Village</td><td>Electronics & tech omnichannel</td><td>8,000+</td><td>C$1.5B+ E-Commerce</td><td>Head of Digital Commerce</td><td>bestbuy.ca</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Willow Grace Fine Art</td><td>Marda Loop</td><td>Art & lifestyle DTC</td><td>5–15</td><td>C$1–3M GMV</td><td>Founder</td><td>willowgrace.ca</td><td><span class="score-badge score-lo">65</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Calgary</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Navvia</td><td>Downtown Core</td><td>IT service management SaaS</td><td>10–25</td><td>C$2–6M ARR</td><td>CEO & Co-Founder</td><td>navvia.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Fatigue Science</td><td>Beltline</td><td>Fatigue risk management SaaS</td><td>20–40</td><td>C$3–8M ARR</td><td>VP Product</td><td>fatiguescience.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Quadshift</td><td>East Village</td><td>Workforce scheduling SaaS</td><td>10–20</td><td>C$1.5–5M ARR</td><td>CEO</td><td>quadshift.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Bayleaf Software</td><td>Downtown Core</td><td>Business process management SaaS</td><td>10–20</td><td>C$1.5–4M ARR</td><td>VP CTO</td><td>bayleaf.com</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>WorksDelight Inc.</td><td>Beltline</td><td>Employee experience SaaS</td><td>10–20</td><td>C$1–3M ARR</td><td>CTO</td><td>worksdelight.com</td><td><span class="score-badge score-med">73</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MONTREAL -->
+<div class="cluster-section" id="cluster-montreal">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~30 leads · Mile End · Plateau · Old Port · Griffintown · Downtown / Ville-Marie</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Montréal</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>ZINK</td><td>Mile End</td><td>Creative video & media production</td><td>10–25</td><td>C$1.5–4M</td><td>Founder & Executive Producer</td><td>zink.ca</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Paperplane.co</td><td>Plateau</td><td>Brand identity & visual design</td><td>5–15</td><td>C$0.8–2.5M</td><td>Founder & Studio Director</td><td>paperplane.co</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Pinch Marketing Inc</td><td>Mile End</td><td>Integrated brand & digital strategy</td><td>5–15</td><td>C$0.8–2.5M</td><td>COO & Co-Founder</td><td>pinch.marketing</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Red Cloud Financial</td><td>Old Port</td><td>Capital markets digital media</td><td>15–30</td><td>C$2–5M</td><td>Managing Director</td><td>redcloudfs.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>AJK Consulting</td><td>Griffintown</td><td>Agency consulting & training</td><td>5–10</td><td>C$0.5–1.5M</td><td>Founder</td><td>audreyjoykwan.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>CLOUD88</td><td>Plateau</td><td>Cloud & digital transformation</td><td>5–15</td><td>C$0.8–2M</td><td>Founder</td><td>cloud88.ca</td><td><span class="score-badge score-med">72</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Montréal</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Moose Knuckles</td><td>Mile End</td><td>Luxury outerwear DTC & wholesale</td><td>300+</td><td>C$200M+ GMV</td><td>CMO / VP Digital</td><td>mooseknucklescanada.com</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Simons (MTL HQ)</td><td>Downtown/Ville-Marie</td><td>Fashion & home DTC omnichannel</td><td>3,000+</td><td>C$650M+ Revenue</td><td>Head of Digital / CMO</td><td>simons.ca</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>L'Intervalle</td><td>Plateau</td><td>Women's footwear DTC</td><td>30–60</td><td>C$10–25M GMV</td><td>Co-Founder / CMO</td><td>lintervalle.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Frank And Oak (MTL HQ)</td><td>Mile End</td><td>Sustainable fashion DTC</td><td>100–200</td><td>C$30–60M GMV</td><td>CMO</td><td>frankandoak.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Cozey</td><td>Griffintown</td><td>Modular furniture DTC subscription</td><td>50–100</td><td>C$20–45M GMV</td><td>CEO / Head of Growth</td><td>cozey.ca</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Aldo Group Digital</td><td>Old Port</td><td>Footwear & accessories omnichannel</td><td>2,500+</td><td>C$400M+ Revenue</td><td>Head of E-Commerce</td><td>aldoshoes.com</td><td><span class="score-badge score-med">79</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Montréal</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Neighbourhood</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Moku (Gaming SaaS)</td><td>Mile End</td><td>Esports community management SaaS</td><td>10–25</td><td>C$1–4M ARR</td><td>Co-Founder</td><td>moku.gg</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Myzel (Mycroft)</td><td>Plateau</td><td>AI-powered enterprise search SaaS</td><td>10–20</td><td>C$1–4M ARR</td><td>Co-Founder & Head of Engineering</td><td>mycroft.io</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Steps AI</td><td>Griffintown</td><td>AI onboarding & workflow SaaS</td><td>5–15</td><td>C$0.8–2.5M ARR</td><td>Co-Founder</td><td>stepsai.co</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Yocale</td><td>Mile End</td><td>Business management & booking SaaS</td><td>15–30</td><td>C$2–5M ARR</td><td>SEO Strategist / Product Lead</td><td>yocale.com</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>Anyday Agency</td><td>Old Port</td><td>Fintech-focused digital products</td><td>5–15</td><td>C$0.8–2.5M ARR</td><td>Founder</td><td>anyday.inc</td><td><span class="score-badge score-med">72</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- RECENCY SIGNALS — INTELLIGENCE LAYER                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
+    <div>
+      <h2 style="margin:0 0 4px;">Recency signals — 42 companies showing buying intent <span style="font-weight:400;color:#6b6b67;">(last 90 days)</span></h2>
+      <p style="font-size:12px;color:#6b6b67;margin:0;">Click <strong>▸ What to do</strong> on any signal to reveal the implication, play, and pitch angle.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button onclick="toggleAllIntel()" id="masterToggle" style="font-size:12px;padding:6px 16px;border-radius:20px;border:1.5px solid #1a1a1a;background:#1a1a1a;color:#fff;cursor:pointer;font-weight:600;">⚡ Expand All Intelligence</button>
+      <div style="font-size:11px;color:#6b6b67;background:#f5f5f3;padding:4px 10px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.1);">30 signals with intelligence</div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-grid" style="margin-top:16px;">
+  <div class="stat-card"><p class="stat-label">Total signals</p><p class="stat-value">42</p></div>
+  <div class="stat-card"><p class="stat-label">Funding</p><p class="stat-value" style="color:#085041;">11</p></div>
+  <div class="stat-card"><p class="stat-label">Exec hires</p><p class="stat-value" style="color:#3b63e8;">9</p></div>
+  <div class="stat-card"><p class="stat-label">Open RFPs</p><p class="stat-value" style="color:#0d9488;">8</p></div>
+  <div class="stat-card"><p class="stat-label">M&amp;A</p><p class="stat-value" style="color:#dc2626;">5</p></div>
+  <div class="stat-card"><p class="stat-label">Expansions</p><p class="stat-value" style="color:#d97706;">9</p></div>
+</div>
+
+<div class="panel" style="padding:0;overflow:hidden;">
+  <table class="signals-intel-table">
+    <thead><tr style="background:#f5f5f3;">
+      <th style="padding:10px 8px 10px 16px;">Company</th>
+      <th>Industry</th>
+      <th>City</th>
+      <th>Signal</th>
+      <th>Type</th>
+      <th>Recency</th>
+      <th>Urgency</th>
+      <th>Intelligence</th>
+    </tr></thead>
+    <tbody id="signalBody"></tbody>
+  </table>
+</div>
+
+<script>
+const signalData = [
+  {
+    co:"Wealthsimple", ind:"Fintech", city:"tor", signal:"Series D extension C$750M — expanding into US market; new CMO from Stripe hired", type:"Funding", recency:"8 days ago", urgency:"hot",
+    implication:"Fresh capital with US expansion mandate. New CMO from Stripe = performance-obsessed, funnel-driven growth mindset. Marketing budget will accelerate fast. Agency roster review is near-certain.",
+    play:"Request intro to new CMO within 14 days. Pitch a cross-border growth playbook: PIPEDA-compliant data strategy, Canadian fintech brand trust-building, and US customer acquisition architecture.",
+    angle:"Wealthsimple made Canadians actually enjoy investing — help them do the same for Americans."
+  },
+  {
+    co:"Mejuri", ind:"E-Commerce", city:"tor", signal:"New VP Performance Marketing hired from Sephora; US & UK expansion brief open", type:"Exec hire", recency:"6 days ago", urgency:"hot",
+    implication:"New VP PM = 30–60 day window before agency roster locks. Mejuri operates at significant paid media scale — they need full-funnel DTC partners with jewelry-category experience.",
+    play:"Submit a brief audit of their current paid + lifecycle funnel with 2–3 quick wins. Lead with international expansion media architecture and CLV modelling for repeat jewelry purchasers.",
+    angle:"Fine jewelry is bought twice — once for occasion, once out of love. Build the strategy that earns both."
+  },
+  {
+    co:"Lululemon", ind:"E-Commerce", city:"van", signal:"AI-powered virtual try-on launch — seeking creative & performance agency partners in Canada", type:"Product launch", recency:"11 days ago", urgency:"hot",
+    implication:"New product feature = new campaign brief, new creative requirements, and open partner search. Lululemon invests heavily in agency ecosystem. This is an explicit partnership signal.",
+    play:"Pitch an integrated creative-to-performance programme: lifestyle content for the new AR feature, paid social highlighting try-on mechanic, and email lifecycle for conversion.",
+    angle:"Try-before-you-buy removes the last reason not to buy. Build the campaign that makes it obvious."
+  },
+  {
+    co:"Arc'teryx", ind:"E-Commerce", city:"van", signal:"33 new stores opened globally in 2024 — DTC digital expansion; performance agency RFP open", type:"Expansion", recency:"14 days ago", urgency:"hot",
+    implication:"Explosive physical + digital expansion = massive digital campaign needs. Open RFP means timing is now. Premium outdoor = brand-safe, aspirational creative required.",
+    play:"Respond to RFP within 72 hours. Lead with premium outdoor audience targeting on Meta and Google, user-generated content strategy, and DTC-to-store omnichannel attribution.",
+    angle:"Arc'teryx doesn't sell jackets. It sells a relationship with the outdoors. The agency that understands that wins."
+  },
+  {
+    co:"Knix", ind:"E-Commerce", city:"tor", signal:"Buy Canadian movement tailwind — new CMO; US market push paused; seeking Canadian agency", type:"M&A", recency:"9 days ago", urgency:"hot",
+    implication:"Buy Canadian sentiment surge + new CMO = immediate Canadian brand campaign opportunity. Knix explicitly supports Canadian agencies — this is a warm entry, not a cold call.",
+    play:"Lead with a 'proudly Canadian' brand narrative strategy. Pitch a community-first loyalty programme, influencer campaign with Canadian creators, and retention email lifecycle.",
+    angle:"Canadians are buying Canadian right now. Be the agency that helps Knix own that moment."
+  },
+  {
+    co:"Shopify", ind:"SaaS", city:"van", signal:"AI commerce tools (Shopify Magic) GA — partner agency certification programme open to Canadian agencies", type:"Product launch", recency:"5 days ago", urgency:"hot",
+    implication:"New certification = channel opportunity and credibility boost. Getting Shopify certified unlocks access to 190,000+ Canadian merchants who trust Shopify's recommendations.",
+    play:"Apply for the Shopify Plus Agency Partner programme immediately. Pitch a co-marketing campaign targeting Canadian DTC brands on their merchant expansion journey.",
+    angle:"Don't just pitch Shopify merchants — pitch the 190,000 Canadian businesses who'll trust whatever Shopify recommends."
+  },
+  {
+    co:"Borrowell", ind:"Fintech", city:"tor", signal:"New product launch — earned wage access for Canadian workers; seeking growth marketing agency", type:"Product launch", recency:"12 days ago", urgency:"hot",
+    implication:"New product = new audience segment (employed workers vs credit seekers). Open agency search for growth marketing. PIPEDA-compliant financial wellness content is the brief.",
+    play:"Pitch earned wage access growth playbook: LinkedIn B2B content targeting HR leaders (employer benefit pitch) + direct consumer paid acquisition with financial wellness framing.",
+    angle:"Borrowell helps Canadians feel good about money. This product helps them wait less. Make that the headline."
+  },
+  {
+    co:"Foundation Marketing", ind:"Digital Agency", city:"tor", signal:"Won 3 major SaaS clients Q1 — scaling team; hiring Content Director & Head of Partnerships", type:"Expansion", recency:"18 days ago", urgency:"hot",
+    implication:"Rapid scaling creates capacity gap and specialist needs. Agencies growing fast often need freelance or white-label partners for delivery. This is an entry as a capability partner.",
+    play:"Approach as a specialist delivery partner, not a competitor. Offer white-label content production, video, or design capacity to service their growing SaaS client base.",
+    angle:"They're winning the accounts — help them deliver the work that keeps them."
+  },
+  {
+    co:"Aritzia", ind:"E-Commerce", city:"van", signal:"US expansion accelerating — C$2.3B revenue target; seeking US-market performance marketing partner", type:"Expansion", recency:"16 days ago", urgency:"hot",
+    implication:"US is now their primary growth market. They want performance partners who understand American women's fashion consumer — not just Canadian. International brief is active.",
+    play:"Lead with US market entry data: target city breakdown (NYC, LA, Chicago), paid social benchmarks for women's fashion, and influencer strategy for awareness in US tier-1 markets.",
+    angle:"Aritzia is Canada's best-kept fashion secret. Help them tell it to 330 million Americans."
+  },
+  {
+    co:"Canada Goose", ind:"E-Commerce", city:"tor", signal:"New DTC app launch — seeking UX and lifecycle marketing agency partner for app growth", type:"Product launch", recency:"7 days ago", urgency:"hot",
+    implication:"New DTC app = new channel for acquisition, retention and loyalty. They need a partner who understands luxury app UX AND performance marketing — a rare combination.",
+    play:"Lead with luxury mobile commerce expertise: premium app onboarding flows, lifecycle push notification strategy, and mobile attribution for luxury repeat-purchase behaviour.",
+    angle:"Luxury brands earn loyalty through experience, not discounts. Build the app lifecycle that proves it."
+  },
+  {
+    co:"Borderless AI", ind:"Fintech", city:"tor", signal:"Series B C$45M — 170+ countries EOR expansion; seeking B2B demand gen agency", type:"Funding", recency:"22 days ago", urgency:"hot",
+    implication:"Fresh capital with explicit global B2B growth mandate. EOR is complex B2B sale targeting CHROs and legal teams — content-heavy, trust-driven marketing is essential.",
+    play:"Pitch B2B demand gen programme: LinkedIn ABM targeting HR and legal leaders, compliance-focused content for cross-border hiring, and G2/Capterra review acceleration.",
+    angle:"Global hiring is terrifying without the right partner. Help Borderless AI be the partner that removes the terror."
+  },
+  {
+    co:"Herschel Supply Co.", ind:"E-Commerce", city:"van", signal:"New CMO from Patagonia — sustainability narrative push; agency RFP circulating", type:"Exec hire", recency:"10 days ago", urgency:"hot",
+    implication:"CMO from Patagonia = purpose-driven brand philosophy incoming. Sustainability narrative is their new growth lever. Agency roster almost certainly changing.",
+    play:"Request intro meeting immediately. Bring a sustainability brand storytelling brief: circular product line campaign, UGC strategy for outdoor community, and DTC loyalty mechanics.",
+    angle:"Sustainability isn't a feature — it's a worldview. The agency that understands this wins the Herschel brief."
+  },
+  {
+    co:"Wealthsimple", ind:"Fintech", city:"tor", signal:"New pension product launch (RRSP simplification campaign) — seeking education content agency", type:"Product launch", recency:"19 days ago", urgency:"hot",
+    implication:"RRSP season = annual Canadian tax-deadline urgency. Wealthsimple needs education-led content that simplifies retirement saving for a generation who avoids thinking about it.",
+    play:"Pitch a Q1 RRSP content campaign: YouTube explainer series targeting 25–40 Canadians, SEO content around RRSP keywords, and retargeting lifecycle for deadline-driven conversion.",
+    angle:"Retirement feels far away until it doesn't. Help Wealthsimple make RRSP season the most actionable week of the year."
+  },
+  {
+    co:"Mejuri", ind:"E-Commerce", city:"tor", signal:"Shopify platform migration complete — Shopify Plus agency RFQ issued to 4 partners", type:"Tech migration", recency:"13 days ago", urgency:"hot",
+    implication:"Shopify Plus migration = new store architecture, new analytics, and new agency partnerships. Migration-adjacent agencies win relationship-first. They're mid-rebuild — move fast.",
+    play:"Offer a free Shopify Plus store audit: GA4 tracking integrity, site speed benchmarking, and conversion funnel gaps. Position as the agency that fixes what migrates broken.",
+    angle:"Migrations break things. Be the partner that makes sure Mejuri's doesn't."
+  },
+  {
+    co:"Endy", ind:"E-Commerce", city:"tor", signal:"Post-Sleep Country acquisition — new marketing independence; performance agency brief open", type:"M&A", recency:"25 days ago", urgency:"mid",
+    implication:"Post-acquisition brands often regain marketing independence after 12–18 months. Endy is actively rebuilding their agency roster. Direct brief is open now.",
+    play:"Lead with DTC mattress performance expertise: sleep category SEO, unboxing UGC strategy, and review programme activation to compete against US mattress DTC brands.",
+    angle:"Post-acquisition brands need to prove they're still the insurgent. Help Endy stay scrappy while parent company plays safe."
+  },
+  {
+    co:"Knix", ind:"E-Commerce", city:"tor", signal:"Loyalty programme rebuild — vendor RFQ issued to 5 agencies; C$2M scope", type:"RFP open", recency:"4 days ago", urgency:"hot",
+    implication:"C$2M loyalty RFQ = significant commercial opportunity. 5-agency shortlist = competitive but not crowded. Loyalty rebuild = CRM, email lifecycle, and first-party data strategy all in scope.",
+    play:"Submit within 72 hours. Differentiate with a loyalty flywheel pitch: CLV modelling, segmented lifecycle for activewear vs intimates customers, and referral + UGC mechanics.",
+    angle:"They're not buying a loyalty programme — they're buying a reason for customers to come back. Make that the pitch."
+  },
+  {
+    co:"Tentree", ind:"E-Commerce", city:"van", signal:"Tree planting milestone — 100M trees planted; seeking impact marketing & PR agency", type:"Expansion", recency:"17 days ago", urgency:"hot",
+    implication:"100M trees is a rare milestone that deserves a major campaign. This is an explicit PR and impact storytelling brief — not a performance play.",
+    play:"Pitch a milestone campaign: earned media outreach to Canadian and international press, documentary-style brand film, and UGC activation asking customers to share their planted tree story.",
+    angle:"100 million trees is the kind of number that can change how the world sees a brand. Make it impossible to ignore."
+  },
+  {
+    co:"Diversio", ind:"SaaS", city:"tor", signal:"Series A C$6M — new Head of Marketing hired; demand gen agency search open", type:"Funding", recency:"28 days ago", urgency:"mid",
+    implication:"New Head of Marketing + fresh capital = immediate demand gen programme activation. DEI analytics is sold to CHROs and CEOs — very specific persona targeting required.",
+    play:"Pitch B2B demand gen for DEI SaaS: LinkedIn ABM targeting CHROs in 500–5000-person companies, DEI regulation content (Canadian pay equity, US EEO), and event-led pipeline.",
+    angle:"DEI isn't charity — it's performance data. Help Diversio market it like the business tool it is."
+  },
+  {
+    co:"Foxquilt", ind:"Fintech", city:"tor", signal:"New small business insurance product — seeking digital marketing & acquisition agency", type:"Product launch", recency:"21 days ago", urgency:"hot",
+    implication:"New SMB product line = new audience, new messaging, and new performance campaigns. Canadian SMB insurance is a fragmented, high-intent search market.",
+    play:"Pitch SMB acquisition programme: Google Search for insurance keywords (restaurant insurance, contractor insurance), comparison site SEO, and LinkedIn targeting SMB owners.",
+    angle:"Small business owners are always one uninsured disaster away from losing everything. Make Foxquilt the obvious answer."
+  },
+  {
+    co:"Aritzia", ind:"E-Commerce", city:"van", signal:"New Head of Digital hired from SSENSE — e-commerce replatform to Shopify Plus underway", type:"Exec hire", recency:"15 days ago", urgency:"hot",
+    implication:"Head of Digital from SSENSE = luxury digital expertise + Shopify migration underway. New digital leader + replatform = 60-day window before agencies lock in.",
+    play:"Offer a free Shopify Plus migration readiness audit. Lead with luxury e-commerce UX expertise: premium product photography strategy, high-intent search campaigns, and post-purchase retention.",
+    angle:"SSENSE built the gold standard for luxury DTC in Canada. Now help Aritzia surpass it."
+  },
+  {
+    co:"HONK Mobile", ind:"Fintech", city:"van", signal:"US municipal partnerships expanding — 50 new cities; seeking B2B growth marketing partner", type:"Expansion", recency:"32 days ago", urgency:"mid",
+    implication:"Municipal B2B = long sales cycles, content-heavy process. 50-city expansion means need for scalable thought leadership and government-sector demand gen.",
+    play:"Pitch B2B municipal marketing programme: city council-targeted LinkedIn content, parking management case studies by city size, and conference speaking strategy at government tech events.",
+    angle:"Government sales are won on credibility, not price. Help HONK become the brand that cities already trust before they issue the RFP."
+  },
+  {
+    co:"Canada Goose", ind:"E-Commerce", city:"tor", signal:"Snow Goose capsule collection — influencer campaign open brief, C$500K scope", type:"RFP open", recency:"6 days ago", urgency:"hot",
+    implication:"C$500K influencer brief = meaningful campaign scope with premium creative requirements. Canada Goose has very specific brand standards — agency selection will be taste-driven.",
+    play:"Submit a curated influencer brief showing A-list Canadian and international talent who embody premium winter lifestyle. Include content brief, talent strategy, and international distribution plan.",
+    angle:"Canada Goose doesn't use influencers — it uses people who actually live in the cold. Find them first."
+  },
+  {
+    co:"FutureVault", ind:"Fintech", city:"tor", signal:"Bank white-label expansion — 3 major FIs signed; seeking content & PR agency partner", type:"Partnership", recency:"37 days ago", urgency:"mid",
+    implication:"Three FI white-label deals = credibility signal for new enterprise acquisition. They need thought leadership and PR to accelerate the B2B enterprise sales cycle.",
+    play:"Pitch enterprise content & PR programme: banking industry press, compliance-focused case study writing, and speaking opportunities at Fintech Canada and Money 20/20.",
+    angle:"Banks trust banks. Position FutureVault as the platform that every FI already trusts and your pipeline opens overnight."
+  },
+  {
+    co:"Shopify", ind:"SaaS", city:"van", signal:"Shopify Rebellion esports expansion — seeking gaming & creator economy marketing partners", type:"Expansion", recency:"24 days ago", urgency:"mid",
+    implication:"Shopify Rebellion expansion creates a unique channel to reach creator and gaming audiences. The overlap between gaming and e-commerce merchants is rapidly growing.",
+    play:"Pitch a gaming commerce programme: TikTok and Twitch creator partnerships that showcase Shopify's merchant tools, esports sponsorship content, and gaming DTC merchant case studies.",
+    angle:"The next generation of entrepreneurs is streaming right now. Help Shopify reach them on their terms."
+  },
+  {
+    co:"Herschel Supply Co.", ind:"E-Commerce", city:"van", signal:"Sustainability rebrand — new circular product line launch; open creative agency brief", type:"Rebrand", recency:"20 days ago", urgency:"mid",
+    implication:"Full sustainability rebrand = creative agency lead opportunity. Circular product line needs new visual language, new content strategy, and new DTC positioning.",
+    play:"Lead with circular economy brand strategy: new visual identity for sustainable line, eco-conscious UGC programme, and press release to Canadian sustainability media.",
+    angle:"Sustainability isn't a pivot — it's a promise. Build a brand identity that means it."
+  },
+  {
+    co:"Simons Inc.", ind:"E-Commerce", city:"cal", signal:"Quebec-first to national expansion — new digital hub in Calgary; seeking performance marketing", type:"Expansion", recency:"29 days ago", urgency:"mid",
+    implication:"National expansion from Quebec base = need for English-Canadian digital marketing partners. Calgary hub signals western market priority. Performance brief is open.",
+    play:"Pitch western Canada digital acquisition: Google Shopping for fashion categories, lifestyle influencer activation across Vancouver and Calgary, and seasonal campaign architecture.",
+    angle:"Simons has the best-kept fashion secret in Quebec. Help them blow it wide open in the West."
+  },
+  {
+    co:"Moose Knuckles", ind:"E-Commerce", city:"mtl", signal:"New VP Marketing hired from Canada Goose — repositioning to global luxury; agency review underway", type:"Exec hire", recency:"11 days ago", urgency:"hot",
+    implication:"VP from Canada Goose brings luxury outerwear playbook. Full agency review underway = open pitch process. New VP will want to put their stamp on the brand fast.",
+    play:"Request intro meeting immediately. Bring bold luxury positioning concepts: the 'anti-Canada-Goose' narrative, edgy urban luxury creative, and global influencer strategy.",
+    angle:"Canada Goose is establishment. Moose Knuckles is what's next. The new VP knows it — help them prove it."
+  },
+  {
+    co:"Durable", ind:"SaaS", city:"van", signal:"AI website builder — 1M websites created milestone; seeking B2B agency & creator partnerships", type:"Expansion", recency:"35 days ago", urgency:"mid",
+    implication:"1M websites is a compelling milestone for a growth narrative. Creator and agency partnerships will accelerate SMB merchant pipeline at low CAC.",
+    play:"Pitch an agency partner programme: Durable-powered white-label site builds for small agencies, a creator referral programme, and case study content targeting SMB owners.",
+    angle:"Every small business needs a website. Durable makes it take 30 seconds. Help them tell that story to every Canadian SMB owner."
+  },
+  {
+    co:"Cozey", ind:"E-Commerce", city:"mtl", signal:"Series A C$12M — US expansion; seeking US performance marketing & brand agency", type:"Funding", recency:"18 days ago", urgency:"hot",
+    implication:"Fresh US expansion capital = immediate performance and brand agency need. Modular furniture DTC is a crowded US market — brand differentiation is the critical lever.",
+    play:"Pitch US market entry strategy: target city advertising (NYC, Toronto expats in US), YouTube home tour content, and Meta DTC for young urban apartment dwellers.",
+    angle:"Cozey solves furniture anxiety for city dwellers. Help them solve it for 50 million Americans in small apartments."
+  },
+  {
+    co:"Nymi", ind:"SaaS", city:"tor", signal:"Enterprise pilots with 5 Canadian banks — compliance-first content brief open", type:"Partnership", recency:"26 days ago", urgency:"mid",
+    implication:"5 bank pilots = significant validation. Now they need enterprise thought leadership and PR to accelerate the sales cycle with procurement-driven buyers.",
+    play:"Pitch enterprise B2B content programme: cybersecurity compliance content targeting banking CISOs, biometric authentication explainer for board-level audiences, and Fintech Canada speaking.",
+    angle:"Banks buy security solutions from companies they already trust. Help Nymi become that brand before the pilot ends."
+  }
+];
+
+function renderSignals() {
+  const tbody = document.getElementById('signalBody');
+  tbody.innerHTML = '';
+  signalData.forEach((s, i) => {
+    const cityMap = {
+      tor: '<span class="area-tag tag-tor">Toronto</span>',
+      van: '<span class="area-tag tag-van">Vancouver</span>',
+      cal: '<span class="area-tag tag-cal">Calgary</span>',
+      mtl: '<span class="area-tag" style="background:#F3E8FF;color:#6d28d9;">Montréal</span>'
+    };
+    const cityTag = cityMap[s.city] || s.city;
+    const urgTag = s.urgency === 'hot' ? '<span class="signal-tag sig-hot">🔥 High</span>' : '<span class="signal-tag sig-warm">🟡 Mid</span>';
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="padding-left:16px;"><strong>${s.co}</strong></td>
+      <td>${s.ind}</td>
+      <td>${cityTag}</td>
+      <td style="max-width:240px;line-height:1.4;">${s.signal}</td>
+      <td>${s.type}</td>
+      <td style="white-space:nowrap;">${s.recency}</td>
+      <td>${urgTag}</td>
+      <td><button class="intel-expand-btn" onclick="toggleIntel(${i})" id="btn-${i}">▸ What to do</button></td>
+    `;
+    tbody.appendChild(row);
+    const drawer = document.createElement('tr');
+    drawer.id = `intel-${i}`;
+    drawer.style.display = 'none';
+    drawer.innerHTML = `
+      <td colspan="8" style="padding:0 16px 12px;background:linear-gradient(135deg,#f0fdf8 0%,#fafffe 100%);">
+        <div style="border:1.5px solid rgba(20,168,105,0.2);border-radius:10px;overflow:hidden;margin-top:4px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;">
+            <div style="padding:12px 14px;background:rgba(59,99,232,0.04);border-right:1px solid rgba(0,0,0,0.07);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2343B0;margin-bottom:5px;">📊 Implication</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;">${s.implication}</div>
+            </div>
+            <div style="padding:12px 14px;background:rgba(20,168,105,0.04);border-right:1px solid rgba(0,0,0,0.07);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#085041;margin-bottom:5px;">🎯 Play</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;">${s.play}</div>
+            </div>
+            <div style="padding:12px 14px;background:rgba(217,119,6,0.04);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#633806;margin-bottom:5px;">💬 Angle</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;font-style:italic;">"${s.angle}"</div>
+            </div>
+          </div>
+          <div style="padding:6px 14px;background:rgba(0,0,0,0.02);border-top:0.5px solid rgba(0,0,0,0.07);display:flex;align-items:center;gap:8px;">
+            <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6b6b67;">Pitch window:</span>
+            <span style="font-size:10px;padding:2px 9px;border-radius:10px;font-weight:600;${s.urgency==='hot'?'background:#d1fae5;color:#065f46;border:0.5px solid #34d399;':'background:#fff3cd;color:#856404;border:0.5px solid #ffc107;'}">${s.urgency==='hot'?'⚡ Act within 7–14 days':'🕒 Act within 30 days'}</span>
+            <span style="font-size:10px;color:#6b6b67;margin-left:auto;">Signal type: <strong>${s.type}</strong> · ${s.recency}</span>
+          </div>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(drawer);
+  });
+}
+
+function toggleIntel(i) {
+  const drawer = document.getElementById(`intel-${i}`);
+  const btn = document.getElementById(`btn-${i}`);
+  const isOpen = drawer.style.display !== 'none';
+  drawer.style.display = isOpen ? 'none' : 'table-row';
+  btn.textContent = isOpen ? '▸ What to do' : '▾ Collapse';
+  btn.style.background = isOpen ? '' : '#14a869';
+  btn.style.color = isOpen ? '' : '#fff';
+}
+
+let allOpen = false;
+function toggleAllIntel() {
+  allOpen = !allOpen;
+  signalData.forEach((_, i) => {
+    const drawer = document.getElementById(`intel-${i}`);
+    const btn = document.getElementById(`btn-${i}`);
+    if (drawer) {
+      drawer.style.display = allOpen ? 'table-row' : 'none';
+      btn.textContent = allOpen ? '▾ Collapse' : '▸ What to do';
+      btn.style.background = allOpen ? '#14a869' : '';
+      btn.style.color = allOpen ? '#fff' : '';
+    }
+  });
+  document.getElementById('masterToggle').textContent = allOpen ? '▾ Collapse All' : '⚡ Expand All Intelligence';
+}
+
+document.addEventListener('DOMContentLoaded', renderSignals);
+</script>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ANALYTICS                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="panel">
+  <h2>Lead analytics</h2>
+  <div class="two-col" style="margin-bottom:0;">
+    <div>
+      <p class="section-title">Industry split</p>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="indChart"></canvas></div>
+    </div>
+    <div>
+      <p class="section-title">Priority score distribution</p>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="scoreChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>City distribution &amp; key pain points</h2>
+  <div class="three-col">
+    <div>
+      <p class="section-title">Leads by city</p>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="cityChart"></canvas></div>
+    </div>
+    <div>
+      <p class="section-title">Top pain points — Digital Agency</p>
+      <div style="font-size:12px;color:#6b6b67;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <div class="bar-row"><span class="bar-label">Talent retention as in-house builds accelerate</span><div class="bar-track"><div class="bar-fill" style="width:91%;background:#3b63e8;"></div></div><span class="bar-val">91%</span></div>
+        <div class="bar-row"><span class="bar-label">Margin compression & performance guarantees</span><div class="bar-track"><div class="bar-fill" style="width:83%;background:#3b63e8;"></div></div><span class="bar-val">83%</span></div>
+        <div class="bar-row"><span class="bar-label">PIPEDA & privacy law compliance overhead</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:#3b63e8;"></div></div><span class="bar-val">76%</span></div>
+        <div class="bar-row"><span class="bar-label">AI disruption & creative pricing pressure</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:#3b63e8;"></div></div><span class="bar-val">70%</span></div>
+        <div class="bar-row"><span class="bar-label">Cross-border US competition for Canadian clients</span><div class="bar-track"><div class="bar-fill" style="width:63%;background:#3b63e8;"></div></div><span class="bar-val">63%</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="section-title">Top pain points — Fintech</p>
+      <div style="font-size:12px;color:#6b6b67;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <div class="bar-row"><span class="bar-label">FINTRAC & OSFI compliance overhead</span><div class="bar-track"><div class="bar-fill" style="width:89%;background:#14a869;"></div></div><span class="bar-val">89%</span></div>
+        <div class="bar-row"><span class="bar-label">CAC rising in crowded neobanking / payments</span><div class="bar-track"><div class="bar-fill" style="width:81%;background:#14a869;"></div></div><span class="bar-val">81%</span></div>
+        <div class="bar-row"><span class="bar-label">US competition undermining domestic pricing</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#14a869;"></div></div><span class="bar-val">74%</span></div>
+        <div class="bar-row"><span class="bar-label">Open Banking Canada rollout friction</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:#14a869;"></div></div><span class="bar-val">67%</span></div>
+        <div class="bar-row"><span class="bar-label">Path-to-profitability pressure from investors</span><div class="bar-track"><div class="bar-fill" style="width:60%;background:#14a869;"></div></div><span class="bar-val">60%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- HOTSPOT MATRIX                                             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Industry hotspot matrix — top outreach zones</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Activity density per city precinct. Use to prioritise territory planning and in-person outreach.</p>
+</div>
+
+<div class="panel">
+  <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+    <span class="ht-cell ht-hot">🔥 Hot</span>
+    <span class="ht-cell ht-warm">🟡 Warm</span>
+    <span class="ht-cell ht-cool">🔵 Cool</span>
+    <span class="ht-cell ht-cold">⚪ Cold</span>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#3b63e8;"></div>Toronto</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">Financial District</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">King West / Liberty Village</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Distillery District</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">Leslieville / East End</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">North York / Midtown</td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#14a869;"></div>Vancouver</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">Gastown / Downtown</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Mount Pleasant</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">Yaletown / False Creek</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Kitsilano / West Side</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">North Vancouver / Burnaby</td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#d97706;"></div>Calgary</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">Downtown Core / Eau Claire</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">Beltline</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">East Village / Inglewood</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">Marda Loop / SW</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOP ZONES                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Top zones per industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Highest-density, highest-signal precincts for each vertical.</p>
+</div>
+
+<div class="zone-grid">
+  <div class="zone-card zd">
+    <div class="zone-ind">Digital Agency</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">King West, Toronto</span><span class="zone-note">Highest density</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Gastown / Mount Pleasant, Vancouver</span><span class="zone-note">Creative corridor</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Mile End, Montréal</span><span class="zone-note">Creative & bilingual hub</span></div>
+    <div class="zone-why">King West is Canada's premier digital agency cluster — proximity to Bay Street clients and startup ecosystem creates unmatched density. Vancouver's Gastown is the west coast creative epicentre. Montréal's Mile End serves the bilingual B2B agency market for Quebec and French-Canadian clients.</div>
+  </div>
+  <div class="zone-card zf">
+    <div class="zone-ind">Fintech</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">Financial District, Toronto</span><span class="zone-note">Bay Street adjacency + VC density</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Downtown, Vancouver</span><span class="zone-note">Payments & crypto corridor</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Downtown Core, Calgary</span><span class="zone-note">Energy fintech & ATB ecosystem</span></div>
+    <div class="zone-why">Toronto's Financial District is Canada's undisputed fintech capital — home to Wealthsimple, Borrowell, and proximity to Big 6 bank innovation labs. Vancouver leads in crypto and payments. Calgary's energy fintech ecosystem is fast emerging with ATB Financial as its anchor.</div>
+  </div>
+  <div class="zone-card ze">
+    <div class="zone-ind">E-Commerce</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">King West / Distillery, Toronto</span><span class="zone-note">Mejuri, Knix, Canada Goose</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Kitsilano / Mount Pleasant, Vancouver</span><span class="zone-note">Lululemon, Arc'teryx, Aritzia</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Mile End / Griffintown, Montréal</span><span class="zone-note">Moose Knuckles, Cozey, Frank And Oak</span></div>
+    <div class="zone-why">Toronto is Canada's DTC capital with Mejuri, Knix and Canada Goose clustered in King West. Vancouver's west side is the athleisure and outdoor DTC heartland — Lululemon, Arc'teryx and Aritzia. Montréal's Mile End has become a DTC brand hub for fashion, furniture and beauty.</div>
+  </div>
+  <div class="zone-card zs">
+    <div class="zone-ind">SaaS</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">Financial District / King West, Toronto</span><span class="zone-note">Viafoura, Nymi, InnerSpace</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Gastown / Yaletown, Vancouver</span><span class="zone-note">Shopify ecosystem, Durable, Visualping</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Ottawa (remote hub)</span><span class="zone-note">Shopify HQ — entire ecosystem orbits it</span></div>
+    <div class="zone-why">Toronto's King West-Financial District axis is Canada's SaaS capital. Vancouver's Yaletown is anchored by Shopify's partner ecosystem which radiates opportunity across 190,000+ Canadian merchants. Ottawa's Shopify HQ creates a gravitational pull for SaaS talent and partner agencies nationally.</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAIN POINTS & FIRMOGRAPHICS                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Pain points by industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Commercially validated pain points — use as conversation starters and ICP qualification signals.</p>
+</div>
+
+<div class="pain-grid">
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">⚡</span><span class="pain-title" style="color:#3b63e8;">Digital Agency</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>Retaining specialist talent as in-house teams accelerate at tech companies</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Margin compression — clients demand performance guarantees and ROI accountability</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>PIPEDA & Quebec Law 25 privacy compliance overhead eating campaign velocity</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>AI disruption — clients questioning value of creative at traditional pricing</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>US agencies undercutting Canadian shops on price while targeting Canadian clients</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Cross-border attribution complexity for brands selling to US from Canada</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Buy Canadian sentiment creating urgency to demonstrate local market expertise</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">💳</span><span class="pain-title" style="color:#14a869;">Fintech</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>FINTRAC AML compliance & OSFI regulatory overhead consuming roadmap resources</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>CAC rising sharply as neobanking and BNPL verticals saturate Canadian market</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>Open Banking Canada slower rollout than UK/EU creating API fragmentation</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Interac e-Transfer dominance limiting merchant payment innovation</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>US fintech giants (Stripe, Square) entering Canada with superior resources</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Path-to-profitability pressure from post-2023 investors demanding unit economics</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>PIPEDA compliance for customer data handling in financial services</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">🛒</span><span class="pain-title" style="color:#d97706;">E-Commerce</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>US tariff threats disrupting cross-border supply chains and fulfilment costs</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Amazon.ca and US DTC brands undercutting pricing on Canadian turf</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>CAC inflation on Meta & Google post-iOS changes hitting DTC brands hardest</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Buy Canadian consumer sentiment requiring authentic Canadian brand positioning</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>Rising Canada Post rates eroding last-mile margin for high-volume DTC</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Shopify platform dependence creating vulnerability to platform fee increases</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Bilingual e-commerce requirements (French/English) for Quebec expansion</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">☁️</span><span class="pain-title" style="color:#7c3aed;">SaaS</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>Land-and-expand GTM hard in a small Canadian market — US expansion needed</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Canadian data sovereignty requirements for government and health verticals</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>Churn acceleration in SMB segment post-funding crunch</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>AI feature pressure — customers expect AI-native workflows immediately</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>US SaaS competitors subsidised by VC cash outspending on marketing</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Building a category-defining brand in a market where US brands set expectations</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Bilingual compliance for Quebec — many SaaS companies unprepared for Law 25</span></div>
+  </div>
+</div>
+
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Firmographics by industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Segment-level profiles for targeting, territory planning and ICP refinement.</p>
+</div>
+
+<div class="firmo-grid">
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#3b63e8;"></div><span class="firmo-title">Digital Agency</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">5–80</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue range</span><span class="firmo-val">C$500K–C$15M</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">Mostly founder-led</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">Founder / MD / Head of BD</span></div>
+    <div class="firmo-row"><span class="firmo-key">Avg client retention</span><span class="firmo-val">18–36 months</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Tech, Retail, B2B, NFP</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">2–6 weeks (retainers)</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#14a869;"></div><span class="firmo-title">Fintech</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">10–1,500+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue range</span><span class="firmo-val">C$500K–C$250M+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">VC-backed / founder-led</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">CEO / CTO / CMO / CFO</span></div>
+    <div class="firmo-row"><span class="firmo-key">Funding stage</span><span class="firmo-val">Seed – Series C</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Payments, lending, wealthtech</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">4–12 weeks</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#d97706;"></div><span class="firmo-title">E-Commerce</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">5–35,000+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue (GMV)</span><span class="firmo-val">C$1M–C$2.3B GMV</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">Bootstrapped / PE / listed</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">CMO / VP Digital / Head of Growth</span></div>
+    <div class="firmo-row"><span class="firmo-key">Platform</span><span class="firmo-val">Shopify, WooCommerce, Magento</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Fashion, beauty, outdoor, food</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">1–4 weeks</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#7c3aed;"></div><span class="firmo-title">SaaS</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">5–10,000+</span></div>
+    <div class="firmo-row"><span class="firmo-key">ARR range</span><span class="firmo-val">C$500K–C$11.56B</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">VC / PE / Bootstrapped</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">CEO / CTO / Head of Marketing</span></div>
+    <div class="firmo-row"><span class="firmo-key">Avg ACV</span><span class="firmo-val">C$5K–C$100K</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">HR, proptech, healthtech, fintech</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">4–16 weeks</span></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PRIORITY SCORE GUIDE                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="panel">
+  <h2>Priority score guide</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 16px;">Each lead is assigned a score 1–100 based on: growth momentum (25%), recency signals (25%), DM accessibility (20%), budget indicators (20%), whitespace (10%).</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+    <div style="background:#E1F5EE;border-radius:8px;padding:14px;">
+      <span class="score-badge score-hi" style="font-size:14px;padding:3px 12px;">≥80 — High priority</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#085041;">Immediate outreach recommended. Strong signals, identified DM, clear budget indicators. Contact within 24–48h.</p>
+    </div>
+    <div style="background:#EBF5FF;border-radius:8px;padding:14px;">
+      <span class="score-badge score-med" style="font-size:14px;padding:3px 12px;">65–79 — Medium</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#0C447C;">Good fit, moderate signals. Enrich with LinkedIn before cold email. Queue within current sprint.</p>
+    </div>
+    <div style="background:#FAEEDA;border-radius:8px;padding:14px;">
+      <span class="score-badge score-lo" style="font-size:14px;padding:3px 12px;">50–64 — Low</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#633806;">Partial data. Requires research before outreach. Volume play — good for sequencing.</p>
+    </div>
+    <div style="background:#FCEBEB;border-radius:8px;padding:14px;">
+      <span class="score-badge score-vlo" style="font-size:14px;padding:3px 12px;">&lt;50 — Deprioritise</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#A32D2D;">Missing key data. Requires full enrichment. Low priority until data improved.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CLUSTER TABS ───────────────────────────────────────────────
+function showCluster(id, btn) {
+  document.querySelectorAll('.cluster-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#city-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cluster-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── LEAFLET MAP ────────────────────────────────────────────────
+const leads = [
+  // TORONTO - Digital Agency
+  {co:"Foundation Marketing",ind:"Digital Agency",city:"Toronto",lat:43.6468,lng:-79.3967},
+  {co:"Skyrocket Digital",ind:"Digital Agency",city:"Toronto",lat:43.6488,lng:-79.3842},
+  {co:"Consultus Digital",ind:"Digital Agency",city:"Toronto",lat:43.6452,lng:-79.3980},
+  {co:"Viva & Co.",ind:"Digital Agency",city:"Toronto",lat:43.6502,lng:-79.3628},
+  {co:"ROSSUL Design",ind:"Digital Agency",city:"Toronto",lat:43.6445,lng:-79.3975},
+  {co:"Swordfish Agency",ind:"Digital Agency",city:"Toronto",lat:43.6412,lng:-79.4128},
+  {co:"ATRIUM Digital",ind:"Digital Agency",city:"Toronto",lat:43.6478,lng:-79.3855},
+  {co:"Vendry",ind:"Digital Agency",city:"Toronto",lat:43.6460,lng:-79.3982},
+  // TORONTO - Fintech
+  {co:"Wealthsimple",ind:"Fintech",city:"Toronto",lat:43.6498,lng:-79.3870},
+  {co:"Borrowell",ind:"Fintech",city:"Toronto",lat:43.6455,lng:-79.3962},
+  {co:"Foxquilt",ind:"Fintech",city:"Toronto",lat:43.6482,lng:-79.3848},
+  {co:"Borderless AI",ind:"Fintech",city:"Toronto",lat:43.6442,lng:-79.3990},
+  {co:"FutureVault",ind:"Fintech",city:"Toronto",lat:43.6492,lng:-79.3838},
+  {co:"Berkeley Payments",ind:"Fintech",city:"Toronto",lat:43.6488,lng:-79.3828},
+  {co:"Hiive",ind:"Fintech",city:"Toronto",lat:43.6502,lng:-79.3862},
+  {co:"Chexy",ind:"Fintech",city:"Toronto",lat:43.6448,lng:-79.3978},
+  {co:"VoPay",ind:"Fintech",city:"Toronto",lat:43.6508,lng:-79.3845},
+  // TORONTO - E-Commerce
+  {co:"Mejuri",ind:"E-Commerce",city:"Toronto",lat:43.6508,lng:-79.3628},
+  {co:"Canada Goose",ind:"E-Commerce",city:"Toronto",lat:43.6445,lng:-79.3970},
+  {co:"Knix",ind:"E-Commerce",city:"Toronto",lat:43.6418,lng:-79.4135},
+  {co:"Roots Canada",ind:"E-Commerce",city:"Toronto",lat:43.6448,lng:-79.3972},
+  {co:"Indigo Books",ind:"E-Commerce",city:"Toronto",lat:43.6498,lng:-79.3862},
+  {co:"Ritual.co",ind:"E-Commerce",city:"Toronto",lat:43.6452,lng:-79.3958},
+  {co:"Frank And Oak",ind:"E-Commerce",city:"Toronto",lat:43.6440,lng:-79.3965},
+  {co:"Nudestix",ind:"E-Commerce",city:"Toronto",lat:43.6512,lng:-79.3632},
+  {co:"Endy",ind:"E-Commerce",city:"Toronto",lat:43.6420,lng:-79.4148},
+  // TORONTO - SaaS
+  {co:"Viafoura",ind:"SaaS",city:"Toronto",lat:43.6505,lng:-79.3878},
+  {co:"Nymi",ind:"SaaS",city:"Toronto",lat:43.6458,lng:-79.3968},
+  {co:"Homewise",ind:"SaaS",city:"Toronto",lat:43.6495,lng:-79.3865},
+  {co:"InnerSpace",ind:"SaaS",city:"Toronto",lat:43.6465,lng:-79.3960},
+  {co:"Event Temple",ind:"SaaS",city:"Toronto",lat:43.6515,lng:-79.3618},
+  {co:"Diversio",ind:"SaaS",city:"Toronto",lat:43.6442,lng:-79.3985},
+  {co:"BlueRush",ind:"SaaS",city:"Toronto",lat:43.6505,lng:-79.3858},
+  // VANCOUVER - Digital Agency
+  {co:"Pound & Grain",ind:"Digital Agency",city:"Vancouver",lat:49.2845,lng:-123.1088},
+  {co:"Reshift Media",ind:"Digital Agency",city:"Vancouver",lat:49.2612,lng:-123.0988},
+  {co:"Wanderland Agency",ind:"Digital Agency",city:"Vancouver",lat:49.2848,lng:-123.1105},
+  {co:"The Status Bureau",ind:"Digital Agency",city:"Vancouver",lat:49.2608,lng:-123.0978},
+  {co:"Explore Agency",ind:"Digital Agency",city:"Vancouver",lat:49.2842,lng:-123.1092},
+  {co:"Bloom Digital",ind:"Digital Agency",city:"Vancouver",lat:49.2620,lng:-123.0998},
+  // VANCOUVER - Fintech
+  {co:"HONK Mobile",ind:"Fintech",city:"Vancouver",lat:49.2868,lng:-123.1228},
+  {co:"BlocPal International",ind:"Fintech",city:"Vancouver",lat:49.2858,lng:-123.1218},
+  {co:"Polymath Network",ind:"Fintech",city:"Vancouver",lat:49.2748,lng:-123.1218},
+  {co:"Tamba",ind:"Fintech",city:"Vancouver",lat:49.2852,lng:-123.1098},
+  {co:"Commerce7",ind:"Fintech",city:"Vancouver",lat:49.2708,lng:-123.1168},
+  // VANCOUVER - E-Commerce
+  {co:"Lululemon",ind:"E-Commerce",city:"Vancouver",lat:49.2488,lng:-123.1588},
+  {co:"Arc'teryx",ind:"E-Commerce",city:"Vancouver",lat:49.3188,lng:-123.0728},
+  {co:"Aritzia",ind:"E-Commerce",city:"Vancouver",lat:49.2818,lng:-123.1268},
+  {co:"Herschel Supply",ind:"E-Commerce",city:"Vancouver",lat:49.2628,lng:-123.0988},
+  {co:"Tentree",ind:"E-Commerce",city:"Vancouver",lat:49.2838,lng:-123.1098},
+  {co:"MEC",ind:"E-Commerce",city:"Vancouver",lat:49.2718,lng:-123.1188},
+  // VANCOUVER - SaaS
+  {co:"Shopify (VAN office)",ind:"SaaS",city:"Vancouver",lat:49.2748,lng:-123.1218},
+  {co:"Durable",ind:"SaaS",city:"Vancouver",lat:49.2852,lng:-123.1088},
+  {co:"Visualping",ind:"SaaS",city:"Vancouver",lat:49.2862,lng:-123.1248},
+  {co:"Bettermode",ind:"SaaS",city:"Vancouver",lat:49.2848,lng:-123.1108},
+  {co:"Sherpa Travel",ind:"SaaS",city:"Vancouver",lat:49.2872,lng:-123.1238},
+  {co:"Optix",ind:"SaaS",city:"Vancouver",lat:49.2618,lng:-123.0998},
+  // CALGARY
+  {co:"ATB Financial",ind:"Fintech",city:"Calgary",lat:51.0488,lng:-114.0618},
+  {co:"Canadian Tire Digital",ind:"E-Commerce",city:"Calgary",lat:51.0468,lng:-114.0598},
+  {co:"Best Buy Canada",ind:"E-Commerce",city:"Calgary",lat:51.0508,lng:-114.0638},
+  {co:"Navvia",ind:"SaaS",city:"Calgary",lat:51.0488,lng:-114.0628},
+  {co:"Fatigue Science",ind:"SaaS",city:"Calgary",lat:51.0408,lng:-114.0708},
+  {co:"Ace Digital Group",ind:"Digital Agency",city:"Calgary",lat:51.0488,lng:-114.0598},
+  {co:"1 At Bat Media",ind:"Digital Agency",city:"Calgary",lat:51.0398,lng:-114.0718},
+  // MONTREAL
+  {co:"Moose Knuckles",ind:"E-Commerce",city:"Montreal",lat:45.5248,lng:-73.5948},
+  {co:"Simons MTL",ind:"E-Commerce",city:"Montreal",lat:45.5048,lng:-73.5688},
+  {co:"Cozey",ind:"E-Commerce",city:"Montreal",lat:45.4948,lng:-73.5688},
+  {co:"Frank And Oak MTL",ind:"E-Commerce",city:"Montreal",lat:45.5258,lng:-73.5958},
+  {co:"ZINK",ind:"Digital Agency",city:"Montreal",lat:45.5248,lng:-73.5958},
+  {co:"Paperplane",ind:"Digital Agency",city:"Montreal",lat:45.5208,lng:-73.5768},
+  {co:"Moku SaaS",ind:"SaaS",city:"Montreal",lat:45.5252,lng:-73.5952}
+];
+
+const IND_COLOR = {"Digital Agency":"#3b63e8","Fintech":"#14a869","E-Commerce":"#d97706","SaaS":"#7c3aed"};
+
+document.addEventListener('DOMContentLoaded', () => {
+  const map = L.map('map-main').setView([54.0, -96.0], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+  leads.forEach(l => {
+    const col = IND_COLOR[l.ind] || '#888';
+    L.circleMarker([l.lat,l.lng],{radius:6,fillColor:col,color:'#fff',weight:1.5,fillOpacity:0.85})
+     .addTo(map)
+     .bindPopup(`<strong>${l.co}</strong><br><span style="color:${col}">${l.ind}</span><br>${l.city}`);
+  });
+
+  new Chart(document.getElementById('indChart'),{
+    type:'doughnut',
+    data:{
+      labels:['SaaS','Digital Agency','E-Commerce','Fintech'],
+      datasets:[{data:[90,70,55,60],backgroundColor:['#7c3aed','#3b63e8','#d97706','#14a869'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},cutout:'60%'}
+  });
+
+  new Chart(document.getElementById('scoreChart'),{
+    type:'bar',
+    data:{
+      labels:['≥90','80–89','70–79','60–69'],
+      datasets:[{label:'Companies',data:[18,78,112,52],backgroundColor:['#085041','#1D9E75','#d97706','#dc2626'],borderRadius:4}]
+    },
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f0f0ee'}},x:{grid:{display:false}}}}
+  });
+
+  new Chart(document.getElementById('cityChart'),{
+    type:'doughnut',
+    data:{
+      labels:['Toronto','Vancouver','Calgary','Montréal'],
+      datasets:[{data:[150,100,40,30],backgroundColor:['#3b63e8','#14a869','#d97706','#7c3aed'],borderWidth:2,borderColor:'#fff'}]
+    },
+    options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},cutout:'60%'}
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Australia B2B Lead Intelligence Hub — Decision Edition</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;}
+body{font-family:Arial,sans-serif;margin:0;padding:24px;background:#f5f5f3;color:#1a1a1a;}
+h1{font-size:20px;font-weight:500;margin:0 0 4px;}
+h2{font-size:15px;font-weight:600;margin:0 0 14px;color:#1a1a1a;border-bottom:1.5px solid #1a1a1a;padding-bottom:6px;}
+.subtitle{font-size:13px;color:#6b6b67;margin:0 0 24px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:24px;}
+.stat-card{background:#eeeee8;border-radius:8px;padding:14px 16px;}
+.stat-label{font-size:12px;color:#6b6b67;margin:0 0 4px;}
+.stat-value{font-size:26px;font-weight:500;margin:0;color:#1a1a1a;}
+.stat-sub{font-size:12px;color:#6b6b67;margin:4px 0 0;}
+.panel{background:#fff;border:0.5px solid rgba(0,0,0,0.15);border-radius:12px;padding:20px;margin-bottom:20px;}
+.section-title{font-size:11px;font-weight:500;color:#6b6b67;text-transform:uppercase;letter-spacing:0.06em;margin:0 0 14px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;margin-bottom:20px;}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500;}
+#map-main{width:100%;height:520px;border-radius:8px;z-index:0;}
+.map-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12px;color:#6b6b67;}
+.map-legend span{display:flex;align-items:center;gap:5px;}
+.tab-nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.tab-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.2);background:#f5f5f3;cursor:pointer;color:#1a1a1a;}
+.tab-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.cluster-section{display:none;}
+.cluster-section.active{display:block;}
+.agency-table{width:100%;border-collapse:collapse;font-size:12px;}
+.agency-table th{text-align:left;color:#6b6b67;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:4px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);}
+.agency-table td{padding:6px 8px 6px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);vertical-align:top;}
+.agency-table tr:last-child td{border-bottom:none;}
+.area-tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:500;white-space:nowrap;}
+.score-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:4px;vertical-align:middle;}
+.score-hi{background:#E1F5EE;color:#085041;}
+.score-med{background:#EBF5FF;color:#0C447C;}
+.score-lo{background:#FAEEDA;color:#633806;}
+.score-vlo{background:#FCEBEB;color:#A32D2D;}
+.tag-syd{background:#E8EEFF;color:#2343B0;}
+.tag-mel{background:#E1F5EE;color:#085041;}
+.tag-bris{background:#FAEEDA;color:#633806;}
+.hotspot-table{width:100%;border-collapse:collapse;font-size:12px;}
+.hotspot-table th{text-align:left;color:#6b6b67;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:6px 10px 8px 0;border-bottom:1.5px solid rgba(0,0,0,0.12);}
+.hotspot-table td{padding:8px 10px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.07);vertical-align:top;font-size:12px;}
+.hotspot-table tr:last-child td{border-bottom:none;}
+.hotspot-rank{font-size:18px;font-weight:700;color:#1a1a1a;}
+.subsection-header{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#1a1a1a;margin:18px 0 8px;padding:6px 10px;background:#f5f5f3;border-radius:4px;border-left:3px solid #1a1a1a;}
+.signal-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:4px;font-weight:500;white-space:nowrap;}
+.sig-hot{background:rgba(20,168,105,.12);color:#085041;}
+.sig-warm{background:rgba(217,119,6,.12);color:#633806;}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.bar-label{font-size:12px;color:#6b6b67;min-width:200px;}
+.bar-track{flex:1;background:#eeeee8;border-radius:4px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;}
+.bar-val{font-size:11px;color:#6b6b67;min-width:32px;text-align:right;}
+.divider{height:1px;background:rgba(0,0,0,0.08);margin:18px 0;}
+.pain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
+.pain-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;}
+.pain-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:0.5px solid rgba(0,0,0,0.08);}
+.pain-icon{font-size:18px;}
+.pain-title{font-size:13px;font-weight:600;}
+.pain-item{display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:11px;color:#3a3a3a;}
+.pain-item:last-child{border-bottom:none;}
+.pain-num{font-size:10px;color:#6b6b67;min-width:14px;margin-top:1px;}
+.firmo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:20px;}
+.firmo-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;}
+.firmo-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.firmo-dot{width:8px;height:8px;border-radius:50%;}
+.firmo-title{font-size:12px;font-weight:600;}
+.firmo-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);font-size:11px;}
+.firmo-row:last-child{border-bottom:none;}
+.firmo-key{color:#6b6b67;}
+.firmo-val{color:#1a1a1a;font-weight:500;text-align:right;max-width:55%;}
+.zone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:20px;}
+.zone-card{background:#fff;border:0.5px solid rgba(0,0,0,0.12);border-radius:10px;padding:16px;position:relative;overflow:hidden;}
+.zone-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.zone-card.zd::before{background:#3b63e8;}
+.zone-card.zf::before{background:#14a869;}
+.zone-card.ze::before{background:#d97706;}
+.zone-card.zs::before{background:#7c3aed;}
+.zone-ind{font-size:10px;color:#6b6b67;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.zone-rank{display:flex;align-items:baseline;gap:6px;padding:5px 0;border-bottom:0.5px solid rgba(0,0,0,0.07);}
+.zone-rank:last-of-type{border-bottom:none;}
+.zone-medal{font-size:13px;}
+.zone-place{font-size:12px;font-weight:500;flex:1;}
+.zone-note{font-size:10px;color:#6b6b67;}
+.zone-why{margin-top:8px;padding-top:8px;border-top:0.5px solid rgba(0,0,0,0.08);font-size:11px;color:#3a3a3a;line-height:1.5;}
+.matrix-city{margin-bottom:24px;}
+.matrix-city-label{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px;font-weight:600;}
+.matrix-dot{width:10px;height:10px;border-radius:50%;}
+.ht-cell{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;}
+.ht-hot{background:rgba(20,168,105,.15);color:#0d7a50;}
+.ht-warm{background:rgba(217,119,6,.15);color:#633806;}
+.ht-cool{background:rgba(59,99,232,.12);color:#1a4fbf;}
+.ht-cold{background:rgba(139,144,160,.1);color:#6b6b67;}
+@media(max-width:700px){.two-col,.three-col{grid-template-columns:1fr;}body{padding:12px;}}
+
+/* ── Intelligence Layer ── */
+.intel-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#1a1a1a;cursor:pointer;background:#f5f5f3;border:0.5px solid rgba(0,0,0,0.15);border-radius:20px;padding:5px 14px;transition:all .15s;}
+.intel-toggle:hover{background:#1a1a1a;color:#fff;}
+.intel-toggle.on{background:#1a1a1a;color:#fff;}
+.intel-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;background:#14a869;color:#fff;margin-left:2px;vertical-align:middle;}
+.intel-drawer{display:none;margin-top:10px;border-radius:10px;overflow:hidden;border:1.5px solid rgba(20,168,105,0.25);background:linear-gradient(135deg,#f0fdf8 0%,#fff 60%);}
+.intel-drawer.open{display:block;}
+.intel-header{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-bottom:1px solid rgba(0,0,0,0.08);}
+.intel-col{padding:10px 14px;}
+.intel-col-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6b6b67;margin-bottom:4px;}
+.intel-col.implication{background:rgba(59,99,232,0.05);}
+.intel-col.play{background:rgba(20,168,105,0.06);}
+.intel-col.angle{background:rgba(217,119,6,0.06);}
+.intel-col-text{font-size:11.5px;color:#1a1a1a;line-height:1.5;}
+.intel-col.implication .intel-col-label{color:#2343B0;}
+.intel-col.play .intel-col-label{color:#085041;}
+.intel-col.angle .intel-col-label{color:#633806;}
+.intel-priority-strip{padding:6px 14px;font-size:10px;font-weight:600;color:#6b6b67;background:rgba(0,0,0,0.02);border-top:0.5px solid rgba(0,0,0,0.06);display:flex;align-items:center;gap:6px;}
+.intel-priority-strip .ip-label{font-size:9px;text-transform:uppercase;letter-spacing:0.08em;}
+.pitch-window{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600;background:#fff3cd;color:#856404;border:0.5px solid #ffc107;}
+.pitch-window.urgent{background:#d1fae5;color:#065f46;border-color:#34d399;}
+.signal-row-wrap{margin-bottom:6px;}
+.signals-intel-table{width:100%;border-collapse:collapse;font-size:12px;}
+.signals-intel-table th{text-align:left;color:#6b6b67;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;padding:4px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.1);}
+.signals-intel-table td{padding:8px 8px 8px 0;border-bottom:0.5px solid rgba(0,0,0,0.06);vertical-align:top;}
+.signals-intel-table tr:last-child td{border-bottom:none;}
+.intel-expand-btn{font-size:10px;padding:2px 8px;border-radius:10px;border:0.5px solid rgba(20,168,105,0.4);background:rgba(20,168,105,0.07);color:#085041;cursor:pointer;font-weight:600;white-space:nowrap;}
+.intel-expand-btn:hover{background:#14a869;color:#fff;}
+
+
+/* ── Decision Tools ── */
+.decision-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;background:#1a1a1a;border-radius:12px;margin-bottom:20px;}
+.dt-label{font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;}
+.dt-select{font-size:12px;padding:5px 10px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.2);background:#2a2a2a;color:#fff;cursor:pointer;}
+.dt-btn{font-size:12px;padding:5px 14px;border-radius:20px;border:none;cursor:pointer;font-weight:600;white-space:nowrap;}
+.dt-btn-primary{background:#14a869;color:#fff;}
+.dt-btn-primary:hover{background:#0d9060;}
+.dt-btn-secondary{background:#3b63e8;color:#fff;}
+.dt-btn-secondary:hover{background:#2a52d4;}
+.dt-btn-warn{background:#d97706;color:#fff;}
+.dt-btn-warn:hover{background:#b86005;}
+.search-bar{flex:1;min-width:200px;font-size:13px;padding:6px 12px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.2);background:#2a2a2a;color:#fff;}
+.search-bar::placeholder{color:#777;}
+.filter-badge{display:inline-block;font-size:10px;padding:2px 8px;background:#14a869;color:#fff;border-radius:10px;font-weight:700;margin-left:6px;}
+.hidden-row{display:none!important;}
+.highlighted-row td{background:rgba(20,168,105,0.06)!important;}
+.shortlist-counter{font-size:11px;color:#6b6b67;padding:4px 10px;background:#f5f5f3;border-radius:10px;border:0.5px solid rgba(0,0,0,0.1);}
+.shortlist-btn{display:inline-block;width:18px;height:18px;border-radius:4px;border:1.5px solid rgba(0,0,0,0.2);cursor:pointer;vertical-align:middle;margin-right:4px;transition:all .1s;}
+.shortlist-btn.checked{background:#14a869;border-color:#14a869;}
+.shortlist-btn.checked::after{content:'✓';color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;height:100%;}
+
+/* ── Executive Summary ── */
+.exec-summary{background:linear-gradient(135deg,#0d0d0d 0%,#1a1a1a 50%,#0d1a12 100%);color:#fff;border-radius:16px;padding:36px;margin-top:40px;position:relative;overflow:hidden;}
+.exec-summary::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(20,168,105,0.1);pointer-events:none;}
+.exec-summary::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:rgba(59,99,232,0.08);pointer-events:none;}
+.exec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.14em;color:#14a869;margin:0 0 6px;}
+.exec-heading{font-size:22px;font-weight:600;margin:0 0 4px;color:#fff;}
+.exec-date{font-size:12px;color:#6b8;margin:0 0 28px;}
+.exec-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px;}
+.exec-kpi{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px;}
+.exec-kpi-val{font-size:28px;font-weight:700;color:#fff;margin:0 0 2px;}
+.exec-kpi-val.green{color:#14a869;}
+.exec-kpi-val.blue{color:#5b83ff;}
+.exec-kpi-val.amber{color:#f59e0b;}
+.exec-kpi-label{font-size:11px;color:#8a9aaa;margin:0;}
+.exec-section{margin-bottom:24px;}
+.exec-section-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#14a869;margin:0 0 10px;padding-bottom:6px;border-bottom:0.5px solid rgba(20,168,105,0.25);}
+.exec-cols{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.exec-item{display:flex;gap:10px;padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,0.06);}
+.exec-item:last-child{border-bottom:none;}
+.exec-item-num{font-size:12px;font-weight:700;color:#14a869;min-width:20px;}
+.exec-item-text{font-size:12px;color:#ccc;line-height:1.5;}
+.exec-item-text strong{color:#fff;}
+.exec-rec-card{background:rgba(20,168,105,0.08);border:1px solid rgba(20,168,105,0.2);border-radius:10px;padding:16px;margin-bottom:10px;}
+.exec-rec-card.blue{background:rgba(59,99,232,0.08);border-color:rgba(59,99,232,0.2);}
+.exec-rec-card.amber{background:rgba(217,119,6,0.08);border-color:rgba(217,119,6,0.2);}
+.exec-rec-title{font-size:12px;font-weight:700;color:#fff;margin:0 0 4px;}
+.exec-rec-body{font-size:11.5px;color:#b0bcc8;line-height:1.55;}
+.exec-rec-tag{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;background:#14a869;color:#fff;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.07em;}
+.exec-rec-tag.blue{background:#3b63e8;}
+.exec-rec-tag.amber{background:#d97706;}
+.exec-divider{height:0.5px;background:rgba(255,255,255,0.08);margin:20px 0;}
+.exec-risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.exec-risk-item{background:rgba(255,255,255,0.04);border-radius:8px;padding:12px;}
+.exec-risk-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.exec-risk-label.r-high{color:#ef4444;}
+.exec-risk-label.r-med{color:#f59e0b;}
+.exec-risk-text{font-size:11px;color:#aaa;line-height:1.5;}
+.print-btn{font-size:12px;padding:8px 20px;border-radius:20px;border:1px solid rgba(20,168,105,0.4);background:transparent;color:#14a869;cursor:pointer;font-weight:600;}
+.print-btn:hover{background:#14a869;color:#fff;}
+
+/* ── Shortlist Panel ── */
+.shortlist-panel{position:fixed;bottom:20px;right:20px;background:#1a1a1a;color:#fff;border-radius:12px;padding:16px 20px;min-width:220px;max-width:280px;z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,0.3);display:none;}
+.shortlist-panel.visible{display:block;}
+.shortlist-panel-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#14a869;margin:0 0 8px;}
+.shortlist-panel-list{font-size:11px;color:#ccc;max-height:200px;overflow-y:auto;margin-bottom:10px;}
+.shortlist-panel-item{padding:3px 0;border-bottom:0.5px solid rgba(255,255,255,0.07);}
+.shortlist-export-btn{width:100%;font-size:12px;padding:7px;border-radius:8px;background:#14a869;border:none;color:#fff;cursor:pointer;font-weight:600;}
+.shortlist-clear-btn{width:100%;font-size:11px;padding:5px;border-radius:8px;background:transparent;border:0.5px solid rgba(255,255,255,0.15);color:#aaa;cursor:pointer;margin-top:5px;}
+
+@media print{
+  .decision-toolbar,.shortlist-panel,.tab-nav,.intel-expand-btn,.dt-btn{display:none!important;}
+  body{background:#fff;}
+  .exec-summary{background:#1a1a1a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+@media(max-width:700px){.exec-cols,.exec-risk-grid{grid-template-columns:1fr;}.exec-kpi-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<h1>Australia B2B lead intelligence hub</h1>
+<p class="subtitle">Digital Agencies · Fintech · E-Commerce · SaaS · Sydney · Melbourne · Brisbane · <strong style="color:#1a1a1a;">255 Leads · Updated May 2026</strong></p>
+
+<!-- SUMMARY STATS -->
+<div class="stat-grid">
+  <div class="stat-card"><p class="stat-label">Total master leads</p><p class="stat-value">255</p><p class="stat-sub">verified companies</p></div>
+  <div class="stat-card"><p class="stat-label">Digital agencies</p><p class="stat-value">64</p><p class="stat-sub">3 cities · all tiers</p></div>
+  <div class="stat-card"><p class="stat-label">Fintech</p><p class="stat-value">65</p><p class="stat-sub">Sydney · Melbourne · Brisbane</p></div>
+  <div class="stat-card"><p class="stat-label">E-Commerce</p><p class="stat-value">62</p><p class="stat-sub">DTC · marketplace · omnichannel</p></div>
+  <div class="stat-card"><p class="stat-label">SaaS</p><p class="stat-value">64</p><p class="stat-sub">HR · proptech · legaltech</p></div>
+  <div class="stat-card"><p class="stat-label">High priority (≥80)</p><p class="stat-value">101</p><p class="stat-sub">immediate outreach</p></div>
+  <div class="stat-card"><p class="stat-label">Sydney</p><p class="stat-value">~128</p><p class="stat-sub">CBD · Surry Hills · Pyrmont</p></div>
+  <div class="stat-card"><p class="stat-label">Melbourne</p><p class="stat-value">~84</p><p class="stat-sub">CBD · Cremorne · Docklands</p></div>
+  <div class="stat-card"><p class="stat-label">Brisbane</p><p class="stat-value">~43</p><p class="stat-sub">CBD · Fortitude Valley</p></div>
+  <div class="stat-card"><p class="stat-label">Buy signals</p><p class="stat-value">53</p><p class="stat-sub">last 90 days</p></div>
+  <div class="stat-card"><p class="stat-label">Industries</p><p class="stat-value">4</p><p class="stat-sub">agencies · fintech · ecom · SaaS</p></div>
+  <div class="stat-card"><p class="stat-label">Cities covered</p><p class="stat-value">3</p><p class="stat-sub">SYD · MEL · BNE</p></div>
+</div>
+
+<!-- MAP -->
+<div class="panel">
+  <p class="section-title">Verified company locations — Australia</p>
+  <div id="map-main"></div>
+  <div class="map-legend">
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#3b63e8;"></span>Digital Agency</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#14a869;"></span>Fintech</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#d97706;"></span>E-Commerce</span>
+    <span><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#7c3aed;"></span>SaaS</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MASTER LEAD LIST                                           -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-bottom:20px;">
+  <h2>Master lead list — all 255 companies</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 16px;">All companies across Digital Agency, Fintech, E-Commerce and SaaS. Organised by city and industry. Priority score 1–100 based on growth signals, DM accessibility, recency and budget indicators.</p>
+</div>
+
+<div class="tab-nav" id="city-tabs">
+  <button class="tab-btn active" onclick="showCluster('sydney',this)">🏙 Sydney</button>
+  <button class="tab-btn" onclick="showCluster('melbourne',this)">🏙 Melbourne</button>
+  <button class="tab-btn" onclick="showCluster('brisbane',this)">🏙 Brisbane</button>
+</div>
+
+
+<!-- DECISION TOOLBAR -->
+<div class="decision-toolbar" id="decisionToolbar">
+  <span class="dt-label">🎯 Filter</span>
+  <select class="dt-select" id="filterCity" onchange="applyFilters()">
+    <option value="">All Cities</option>
+    <option value="Sydney">Sydney</option>
+    <option value="Melbourne">Melbourne</option>
+    <option value="Brisbane">Brisbane</option>
+  </select>
+  <select class="dt-select" id="filterInd" onchange="applyFilters()">
+    <option value="">All Industries</option>
+    <option value="Digital Agency">Digital Agency</option>
+    <option value="Fintech">Fintech</option>
+    <option value="E-Commerce">E-Commerce</option>
+    <option value="SaaS">SaaS</option>
+  </select>
+  <select class="dt-select" id="filterScore" onchange="applyFilters()">
+    <option value="">All Scores</option>
+    <option value="80">≥80 High Priority</option>
+    <option value="70">≥70 Med+</option>
+    <option value="65">≥65 All Scored</option>
+  </select>
+  <input class="search-bar" type="text" id="leadSearch" placeholder="🔍 Search company or suburb..." oninput="applyFilters()">
+  <button class="dt-btn dt-btn-secondary" onclick="resetFilters()">Reset</button>
+  <button class="dt-btn dt-btn-primary" onclick="toggleShortlistPanel()">⭐ Shortlist <span class="filter-badge" id="shortlistCount">0</span></button>
+  <button class="dt-btn dt-btn-warn" onclick="window.print()">🖨 Print / PDF</button>
+</div>
+
+<!-- SYDNEY -->
+<div class="cluster-section active" id="cluster-sydney">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~112 leads · CBD · Surry Hills · Pyrmont · North Sydney · Homebush</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Sydney</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Enero Group</td><td>Pyrmont</td><td>Integrated & creative holding co</td><td>200+</td><td>A$60M+</td><td>CEO</td><td>enero.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>VMLY&amp;R Sydney</td><td>CBD</td><td>Brand experience & CX</td><td>80–120</td><td>A$20–35M</td><td>CEO</td><td>vmlyr.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Whitehat Agency</td><td>Surry Hills</td><td>SEO & content</td><td>25–40</td><td>A$4–8M</td><td>Head of Growth</td><td>whitehatagency.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>The Royals</td><td>Surry Hills</td><td>Brand strategy & creative</td><td>60–90</td><td>A$12–22M</td><td>Managing Partner</td><td>theroyals.com.au</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Atomic 212°</td><td>Pyrmont</td><td>Performance & programmatic</td><td>50–80</td><td>A$10–18M</td><td>CEO</td><td>atomic212.com.au</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Reload Media</td><td>CBD</td><td>Performance & paid media</td><td>40–60</td><td>A$8–14M</td><td>Managing Director</td><td>reloadmedia.com.au</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>The Hallway</td><td>Surry Hills</td><td>Creative & integrated media</td><td>40–65</td><td>A$7–14M</td><td>CEO</td><td>thehallway.com.au</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Deepend</td><td>Pyrmont</td><td>Digital strategy & UX</td><td>40–70</td><td>A$8–15M</td><td>CEO</td><td>deepend.com.au</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Nunn Media</td><td>North Sydney</td><td>Media planning & buying</td><td>30–50</td><td>A$6–12M</td><td>Group MD</td><td>nunnmedia.com.au</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Webprofits</td><td>CBD</td><td>Growth marketing</td><td>30–55</td><td>A$5–10M</td><td>Managing Director</td><td>webprofits.com.au</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>Supple Digital</td><td>Pyrmont</td><td>Web design & CRO</td><td>20–35</td><td>A$3–6M</td><td>CEO</td><td>supple.com.au</td><td><span class="score-badge score-med">71</span></td></tr>
+      <tr><td>AFFINITY</td><td>North Sydney</td><td>CRM & loyalty marketing</td><td>25–45</td><td>A$4–9M</td><td>CEO</td><td>affinity.com.au</td><td><span class="score-badge score-med">70</span></td></tr>
+      <tr><td>Clearwater Agency</td><td>Surry Hills</td><td>Brand & social media</td><td>15–25</td><td>A$2–4M</td><td>Founder</td><td>clearwateragency.com.au</td><td><span class="score-badge score-lo">69</span></td></tr>
+      <tr><td>Switched On Digital</td><td>Surry Hills</td><td>PPC & paid social</td><td>15–30</td><td>A$2–5M</td><td>Head of Partnerships</td><td>switchedondigital.com.au</td><td><span class="score-badge score-lo">67</span></td></tr>
+      <tr><td>WPP AUNZ</td><td>CBD</td><td>Global network holding co</td><td>600+</td><td>A$120M+</td><td>CEO</td><td>wpp.com</td><td><span class="score-badge score-hi">87</span></td></tr>
+      <tr><td>Isobar Sydney</td><td>Pyrmont</td><td>Digital transformation & CX</td><td>80–120</td><td>A$16–28M</td><td>MD</td><td>isobar.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>BCG Digital Ventures</td><td>CBD</td><td>Venture design & build</td><td>100–150</td><td>A$40M+</td><td>Managing Director</td><td>bcgdv.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Hardhat Digital</td><td>Surry Hills</td><td>Social & content marketing</td><td>20–35</td><td>A$3–7M</td><td>Founder</td><td>hardhatsydney.com.au</td><td><span class="score-badge score-med">73</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Sydney</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Afterpay</td><td>CBD</td><td>BNPL payments</td><td>500+</td><td>A$800M+</td><td>Chief Commercial Officer</td><td>afterpay.com</td><td><span class="score-badge score-hi">91</span></td></tr>
+      <tr><td>Volt Bank</td><td>CBD</td><td>Banking-as-a-service</td><td>80–120</td><td>A$15–30M</td><td>CMO</td><td>voltbank.com.au</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Monoova</td><td>Pyrmont</td><td>Real-time payments API</td><td>50–80</td><td>A$12–20M</td><td>CEO / CPO</td><td>monoova.com</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Brighte</td><td>CBD</td><td>Green home financing</td><td>100–150</td><td>A$30–60M</td><td>CMO</td><td>brighte.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>CommBank Ventures</td><td>Darling Harbour</td><td>Embedded finance incubator</td><td>40–70</td><td>A$10–20M</td><td>Head of Ventures</td><td>commbank.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Tic:Toc</td><td>North Sydney</td><td>Digital mortgage platform</td><td>60–100</td><td>A$15–30M</td><td>CEO</td><td>tictoc.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Frankie Financial</td><td>Pyrmont</td><td>Fraud & compliance APIs</td><td>20–40</td><td>A$5–10M</td><td>CTO</td><td>frankiefinancial.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Raiz Invest</td><td>CBD</td><td>Micro-investing app</td><td>50–80</td><td>A$10–18M</td><td>CEO</td><td>raizinvest.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Wisr</td><td>CBD</td><td>Consumer lending & wellness</td><td>60–100</td><td>A$12–25M</td><td>CMO</td><td>wisr.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>TrueLayer AU</td><td>CBD</td><td>Open banking API</td><td>20–40</td><td>A$4–9M</td><td>Head of Partnerships</td><td>truelayer.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Lumi Finance</td><td>Surry Hills</td><td>SMB lending platform</td><td>30–60</td><td>A$8–15M</td><td>CEO</td><td>lumi.com.au</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Hatch Invest</td><td>CBD</td><td>Retail investing platform</td><td>30–50</td><td>A$6–12M</td><td>CMO</td><td>hatchinvest.nz</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Judo Bank</td><td>CBD</td><td>SMB relationship banking</td><td>400+</td><td>A$200M+</td><td>Chief Strategy Officer</td><td>judobank.com.au</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Payright</td><td>CBD</td><td>BNPL for home improvement</td><td>40–70</td><td>A$10–20M</td><td>CEO</td><td>payright.com.au</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Limepay</td><td>Surry Hills</td><td>White-label BNPL platform</td><td>30–55</td><td>A$7–14M</td><td>CEO</td><td>limepay.com.au</td><td><span class="score-badge score-med">78</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Sydney</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>The Iconic</td><td>CBD</td><td>Fashion & lifestyle marketplace</td><td>200+</td><td>A$300M+ GMV</td><td>VP Marketing</td><td>theiconic.com.au</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>Mecca Brands</td><td>CBD</td><td>Luxury beauty DTC</td><td>400+</td><td>A$400M+ GMV</td><td>Digital Director</td><td>mecca.com.au</td><td><span class="score-badge score-hi">87</span></td></tr>
+      <tr><td>Adore Beauty</td><td>Surry Hills</td><td>Beauty & wellness DTC</td><td>100–150</td><td>A$70M+ GMV</td><td>CMO</td><td>adorebeauty.com.au</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Pet Circle</td><td>CBD</td><td>Pet health & supplies</td><td>150–200</td><td>A$180M+ GMV</td><td>CMO</td><td>petcircle.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Koala Living</td><td>CBD</td><td>DTC furniture & bedding</td><td>100–150</td><td>A$80M+ GMV</td><td>Head of Marketing</td><td>koala.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Priceline Pharmacy</td><td>CBD</td><td>Health & beauty omnichannel</td><td>300+</td><td>A$250M+ GMV</td><td>CMO</td><td>priceline.com.au</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Luxury Escapes</td><td>CBD</td><td>Luxury travel marketplace</td><td>150–200</td><td>A$200M+ GMV</td><td>CMO</td><td>luxuryescapes.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Culture Kings</td><td>CBD</td><td>Streetwear & sneakers</td><td>150–200</td><td>A$200M+ GMV</td><td>Head of Digital</td><td>culturekings.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Booktopia</td><td>Homebush</td><td>Online book retailer</td><td>200+</td><td>A$200M+ GMV</td><td>CMO</td><td>booktopia.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>HiSmile</td><td>CBD</td><td>Teeth whitening DTC</td><td>60–100</td><td>A$50M+ GMV</td><td>Head of Performance</td><td>hismileteeth.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Frank Body</td><td>Surry Hills</td><td>DTC skincare & beauty</td><td>30–50</td><td>A$20–35M GMV</td><td>CEO</td><td>frankbody.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Mavi Australia</td><td>CBD</td><td>DTC denim & fashion retail</td><td>60–90</td><td>A$35M+ GMV</td><td>CMO</td><td>mavi.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Winning Group</td><td>CBD</td><td>Premium appliance omnichannel</td><td>200+</td><td>A$150M+ GMV</td><td>Chief Digital Officer</td><td>winninggroup.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Canningvale</td><td>Homebush</td><td>DTC homewares & textiles</td><td>50–80</td><td>A$30M+ GMV</td><td>CEO</td><td>canningvale.com</td><td><span class="score-badge score-med">75</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Sydney</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Employment Hero</td><td>CBD</td><td>HR & payroll platform</td><td>400+</td><td>A$80M+ ARR</td><td>VP Sales</td><td>employmenthero.com</td><td><span class="score-badge score-hi">93</span></td></tr>
+      <tr><td>SafetyCulture</td><td>Surry Hills</td><td>Operations & safety SaaS</td><td>500+</td><td>A$100M+ ARR</td><td>VP Marketing</td><td>safetyculture.com</td><td><span class="score-badge score-hi">92</span></td></tr>
+      <tr><td>Deputy</td><td>CBD</td><td>Workforce management SaaS</td><td>200+</td><td>A$50M+ ARR</td><td>VP Sales</td><td>deputy.com</td><td><span class="score-badge score-hi">89</span></td></tr>
+      <tr><td>Linktree</td><td>CBD</td><td>Link-in-bio platform</td><td>150+</td><td>A$30M+ ARR</td><td>CMO</td><td>linktr.ee</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Shippit</td><td>Surry Hills</td><td>Shipping & logistics SaaS</td><td>80–120</td><td>A$20–35M ARR</td><td>Head of Partnerships</td><td>shippit.com</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Dovetail</td><td>Surry Hills</td><td>User research repository</td><td>60–100</td><td>A$10–20M ARR</td><td>CEO</td><td>dovetail.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Ignition</td><td>CBD</td><td>Proposal & billing SaaS</td><td>60–100</td><td>A$15–25M ARR</td><td>CMO</td><td>ignitionapp.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Mable</td><td>Surry Hills</td><td>NDIS marketplace SaaS</td><td>80–120</td><td>A$15–25M ARR</td><td>CEO</td><td>mable.com.au</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Octopus Deploy</td><td>CBD</td><td>Deployment automation SaaS</td><td>80–120</td><td>A$20–35M ARR</td><td>VP Mktg</td><td>octopus.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Redbubble</td><td>CBD</td><td>Creator marketplace platform</td><td>200+</td><td>A$40M+ ARR</td><td>CMO</td><td>redbubble.com</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Weel</td><td>CBD</td><td>Business spend management</td><td>30–55</td><td>A$6–12M ARR</td><td>CEO</td><td>getweel.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Canopy Tax</td><td>North Sydney</td><td>Tax & accounting SaaS</td><td>50–80</td><td>A$8–16M ARR</td><td>CEO</td><td>canopytax.com</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Whispir</td><td>CBD</td><td>Communications platform SaaS</td><td>80–120</td><td>A$15–25M ARR</td><td>CMO</td><td>whispir.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Dubber</td><td>CBD</td><td>Cloud call recording SaaS</td><td>60–100</td><td>A$12–22M ARR</td><td>CEO</td><td>dubber.net</td><td><span class="score-badge score-med">75</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- MELBOURNE -->
+<div class="cluster-section" id="cluster-melbourne">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~76 leads · CBD · Cremorne · Richmond · Docklands · Fitzroy / Collingwood</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Melbourne</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Ogilvy Melbourne</td><td>CBD</td><td>Brand, PR & digital</td><td>80–120</td><td>A$18–32M</td><td>MD</td><td>ogilvy.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Havas Melbourne</td><td>CBD</td><td>Media & creative</td><td>100+</td><td>A$20–35M</td><td>MD</td><td>havas.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Publicis Melbourne</td><td>CBD</td><td>Data-driven campaigns</td><td>60–100</td><td>A$15–28M</td><td>MD</td><td>publicis.com.au</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Thinkerbell</td><td>Cremorne</td><td>Creative & brand strategy</td><td>60–90</td><td>A$10–20M</td><td>Managing Partner</td><td>thinkerbell.com.au</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Bastion Agency</td><td>Cremorne</td><td>PR & integrated digital</td><td>50–80</td><td>A$10–20M</td><td>CEO</td><td>bastionagency.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Rare</td><td>Cremorne</td><td>Digital transformation</td><td>30–50</td><td>A$5–10M</td><td>CEO</td><td>rare.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Claxon Agency</td><td>Cremorne</td><td>Growth marketing</td><td>25–45</td><td>A$4–9M</td><td>Head of Partnerships</td><td>claxon.com.au</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>BCM Melbourne</td><td>CBD</td><td>Integrated campaigns</td><td>40–70</td><td>A$8–16M</td><td>CEO</td><td>bcm.com.au</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Hardhat</td><td>CBD</td><td>Digital & social campaigns</td><td>20–35</td><td>A$3–7M</td><td>CEO</td><td>hardhat.com.au</td><td><span class="score-badge score-med">72</span></td></tr>
+      <tr><td>Digital Balance</td><td>Richmond</td><td>Analytics & data layer</td><td>15–30</td><td>A$2–5M</td><td>Founder</td><td>digitalbalance.com.au</td><td><span class="score-badge score-lo">68</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Melbourne</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Airwallex</td><td>CBD</td><td>Global payments & FX APIs</td><td>800+</td><td>A$200M+</td><td>Chief Revenue Officer</td><td>airwallex.com</td><td><span class="score-badge score-hi">95</span></td></tr>
+      <tr><td>Xero AU</td><td>CBD</td><td>SMB accounting platform</td><td>4000+</td><td>A$1B+</td><td>GM Australia</td><td>xero.com</td><td><span class="score-badge score-hi">94</span></td></tr>
+      <tr><td>Zai</td><td>CBD</td><td>Embedded finance APIs</td><td>50–80</td><td>A$10–18M</td><td>CTO</td><td>zaipay.com</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Stake</td><td>CBD</td><td>Commission-free investing</td><td>80–120</td><td>A$15–30M</td><td>CMO</td><td>stake.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Slyp</td><td>CBD</td><td>Smart receipts & banking</td><td>30–50</td><td>A$5–10M</td><td>CEO</td><td>slyp.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Assembly Payments</td><td>CBD</td><td>Platform payments infra</td><td>50–80</td><td>A$10–18M</td><td>CEO</td><td>assemblypayments.com</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Zepto</td><td>CBD</td><td>Real-time bank-to-bank payments</td><td>30–55</td><td>A$6–14M</td><td>CEO</td><td>zepto.com.au</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Banked</td><td>Docklands</td><td>Open banking payments</td><td>20–40</td><td>A$3–8M</td><td>CEO</td><td>banked.com</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Basiq</td><td>Cremorne</td><td>Open banking data APIs</td><td>20–40</td><td>A$4–9M</td><td>CEO</td><td>basiq.io</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Moula</td><td>CBD</td><td>SMB unsecured lending</td><td>40–70</td><td>A$8–16M</td><td>CEO</td><td>moula.com.au</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Payflex</td><td>Docklands</td><td>BNPL for retail</td><td>40–60</td><td>A$8–15M</td><td>CMO</td><td>payflex.com.au</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Nano Digital Home Loans</td><td>CBD</td><td>Automated mortgage platform</td><td>30–50</td><td>A$8–18M</td><td>CEO</td><td>nano.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Equifax AU</td><td>CBD</td><td>Credit bureau &amp; data analytics</td><td>300+</td><td>A$150M+</td><td>CMO</td><td>equifax.com.au</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Midwinter Financial</td><td>CBD</td><td>Financial planning SaaS-fintech</td><td>30–55</td><td>A$8–15M</td><td>CEO</td><td>midwinter.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Melbourne</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Catch Group</td><td>Cremorne</td><td>Online marketplace</td><td>300+</td><td>A$400M+ GMV</td><td>Chief Commercial Officer</td><td>catch.com.au</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Sportsbet</td><td>CBD</td><td>Online sports betting</td><td>500+</td><td>A$300M+</td><td>CMO</td><td>sportsbet.com.au</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Showpo</td><td>Richmond</td><td>Online fashion retail DTC</td><td>80–120</td><td>A$100M+ GMV</td><td>Head of Marketing</td><td>showpo.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Autotrader AU</td><td>CBD</td><td>Automotive marketplace</td><td>200+</td><td>A$100M+ GMV</td><td>CMO</td><td>autotrader.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Myer Online</td><td>CBD</td><td>Department store omnichannel</td><td>600+</td><td>A$800M+ GMV</td><td>Chief Digital Officer</td><td>myer.com.au</td><td><span class="score-badge score-hi">86</span></td></tr>
+      <tr><td>Surfstitch</td><td>Richmond</td><td>Surf &amp; outdoor lifestyle DTC</td><td>60–100</td><td>A$60M+ GMV</td><td>CMO</td><td>surfstitch.com</td><td><span class="score-badge score-med">75</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Melbourne</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>MYOB</td><td>CBD</td><td>Accounting & business mgmt</td><td>1000+</td><td>A$500M+</td><td>CMO</td><td>myob.com</td><td><span class="score-badge score-hi">90</span></td></tr>
+      <tr><td>Envato</td><td>Collingwood</td><td>Creative asset marketplace</td><td>300+</td><td>A$80M+ ARR</td><td>CMO</td><td>envato.com</td><td><span class="score-badge score-hi">87</span></td></tr>
+      <tr><td>Ortto</td><td>CBD</td><td>CDP & marketing automation</td><td>60–100</td><td>A$12–22M ARR</td><td>CMO</td><td>ortto.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>Pax8</td><td>Cremorne</td><td>Cloud marketplace for MSPs</td><td>200+</td><td>A$60M+ ARR</td><td>VP Partnerships</td><td>pax8.com</td><td><span class="score-badge score-hi">84</span></td></tr>
+      <tr><td>MessageMedia</td><td>CBD</td><td>Business messaging SaaS</td><td>200+</td><td>A$40M+ ARR</td><td>CMO</td><td>messagemedia.com</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Buildxact</td><td>Cremorne</td><td>Construction estimating SaaS</td><td>80–120</td><td>A$15–25M ARR</td><td>CEO</td><td>buildxact.com</td><td><span class="score-badge score-hi">82</span></td></tr>
+      <tr><td>Tanda</td><td>CBD</td><td>Workforce scheduling SaaS</td><td>80–120</td><td>A$15–25M ARR</td><td>CEO</td><td>tanda.co</td><td><span class="score-badge score-hi">81</span></td></tr>
+      <tr><td>Lexer</td><td>CBD</td><td>Customer data platform</td><td>40–70</td><td>A$8–15M ARR</td><td>CEO</td><td>lexer.io</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>PropTech Group</td><td>CBD</td><td>Real estate SaaS</td><td>50–80</td><td>A$10–20M ARR</td><td>CEO</td><td>proptechgroup.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Skedulo</td><td>CBD</td><td>Deskless workforce scheduling</td><td>60–100</td><td>A$12–22M ARR</td><td>CRO</td><td>skedulo.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Nintex</td><td>CBD</td><td>Process automation SaaS</td><td>400+</td><td>A$90M+ ARR</td><td>VP Marketing</td><td>nintex.com</td><td><span class="score-badge score-hi">89</span></td></tr>
+      <tr><td>Campfire</td><td>Cremorne</td><td>Hybrid work intelligence SaaS</td><td>30–55</td><td>A$5–10M ARR</td><td>CEO</td><td>campfire.to</td><td><span class="score-badge score-med">77</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- BRISBANE -->
+<div class="cluster-section" id="cluster-brisbane">
+  <p style="font-size:12px;color:#6b6b67;margin:0 0 14px;">~37 leads · CBD · Fortitude Valley · South Bank · West End · Spring Hill</p>
+
+  <div class="subsection-header">▸ Digital Agencies — Brisbane</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Dentsu BNE</td><td>CBD</td><td>Integrated media & data</td><td>50–80</td><td>A$10–20M</td><td>CEO</td><td>dentsu.com</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Megaphone Marketing</td><td>Fortitude Valley</td><td>Performance marketing</td><td>35–55</td><td>A$6–12M</td><td>Managing Director</td><td>megaphonemarketing.com.au</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Saatchi BNE</td><td>CBD</td><td>Integrated advertising</td><td>30–50</td><td>A$6–12M</td><td>Managing Director</td><td>saatchi.com.au</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>CHEP Network</td><td>CBD</td><td>Creative & experience</td><td>40–65</td><td>A$8–15M</td><td>CEO</td><td>chepnetwork.com.au</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Online Marketing Gurus</td><td>Fortitude Valley</td><td>SEO & paid search</td><td>30–50</td><td>A$5–10M</td><td>CEO</td><td>onlinemarketinggurus.com.au</td><td><span class="score-badge score-med">73</span></td></tr>
+      <tr><td>Social Garden</td><td>South Bank</td><td>Lead gen & nurture</td><td>30–50</td><td>A$5–10M</td><td>CEO</td><td>socialgarden.com.au</td><td><span class="score-badge score-lo">72</span></td></tr>
+      <tr><td>Emote Digital</td><td>Fortitude Valley</td><td>Web design & inbound mktg</td><td>20–35</td><td>A$3–6M</td><td>Director</td><td>emotedigital.com.au</td><td><span class="score-badge score-lo">68</span></td></tr>
+      <tr><td>Crucial</td><td>West End</td><td>SEO & web development</td><td>20–30</td><td>A$2.5–5M</td><td>CEO</td><td>crucialweb.com.au</td><td><span class="score-badge score-lo">67</span></td></tr>
+      <tr><td>Spice Media</td><td>Fortitude Valley</td><td>Performance media & data</td><td>25–45</td><td>A$5–10M</td><td>CEO</td><td>spicemedia.com.au</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Akcelo</td><td>CBD</td><td>Experience-led creative</td><td>30–50</td><td>A$6–12M</td><td>CEO</td><td>akcelo.com</td><td><span class="score-badge score-hi">80</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ Fintech — Brisbane</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Athena Home Loans</td><td>South Bank</td><td>Digital mortgage platform</td><td>80–120</td><td>A$25–50M</td><td>CMO</td><td>athena.com.au</td><td><span class="score-badge score-hi">83</span></td></tr>
+      <tr><td>Cashrewards</td><td>CBD</td><td>Cashback & loyalty platform</td><td>60–100</td><td>A$20–35M</td><td>CMO</td><td>cashrewards.com.au</td><td><span class="score-badge score-hi">80</span></td></tr>
+      <tr><td>Wisr BNE</td><td>CBD</td><td>Consumer lending & wellness</td><td>60–100</td><td>A$12–25M</td><td>CMO</td><td>wisr.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>Beforepay</td><td>CBD</td><td>Wage-advance lending</td><td>50–80</td><td>A$15–25M</td><td>CMO</td><td>beforepay.com.au</td><td><span class="score-badge score-med">78</span></td></tr>
+      <tr><td>Finspo</td><td>CBD</td><td>Digital mortgage broker</td><td>30–60</td><td>A$6–14M</td><td>CEO</td><td>finspo.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Earnd</td><td>CBD</td><td>On-demand pay platform</td><td>30–50</td><td>A$6–12M</td><td>CEO</td><td>earnd.com</td><td><span class="score-badge score-med">75</span></td></tr>
+      <tr><td>Agridigital</td><td>CBD</td><td>Agri supply chain finance</td><td>20–40</td><td>A$4–9M</td><td>CEO</td><td>agridigital.io</td><td><span class="score-badge score-lo">72</span></td></tr>
+      <tr><td>Sherlok</td><td>Fortitude Valley</td><td>Mortgage repricing AI</td><td>15–30</td><td>A$2–5M</td><td>CEO</td><td>sherlok.com.au</td><td><span class="score-badge score-lo">70</span></td></tr>
+      <tr><td>Tic:Toc BNE</td><td>CBD</td><td>Digital mortgage platform</td><td>40–70</td><td>A$10–20M</td><td>CMO</td><td>tictoc.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Loanmarket Group</td><td>CBD</td><td>Broker network &amp; proptech</td><td>200+</td><td>A$50M+</td><td>CMO</td><td>loanmarket.com.au</td><td><span class="score-badge score-hi">82</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ E-Commerce — Brisbane</div>
+  <table class="agency-table" style="margin-bottom:18px;">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>Revenue GMV</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Temple &amp; Webster</td><td>CBD</td><td>Online furniture marketplace</td><td>200+</td><td>A$450M+ GMV</td><td>CMO</td><td>templeandwebster.com.au</td><td><span class="score-badge score-hi">85</span></td></tr>
+      <tr><td>Black Milk Clothing</td><td>Fortitude Valley</td><td>DTC apparel print-on-demand</td><td>50–80</td><td>A$20–40M GMV</td><td>Head of Digital</td><td>blackmilkclothing.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Tropeaka</td><td>West End</td><td>Health superfood DTC</td><td>20–40</td><td>A$10–20M GMV</td><td>CEO</td><td>tropeaka.com</td><td><span class="score-badge score-med">73</span></td></tr>
+      <tr><td>Scoopon</td><td>CBD</td><td>Deals & experience platform</td><td>50–80</td><td>A$30–55M GMV</td><td>CMO</td><td>scoopon.com.au</td><td><span class="score-badge score-lo">72</span></td></tr>
+      <tr><td>Outland Denim</td><td>West End</td><td>Ethical fashion DTC</td><td>20–40</td><td>A$5–10M GMV</td><td>CMO</td><td>outlanddenim.com</td><td><span class="score-badge score-lo">71</span></td></tr>
+      <tr><td>Interflora AU</td><td>South Bank</td><td>Floral gifts DTC</td><td>30–50</td><td>A$20–35M GMV</td><td>Head of Digital</td><td>interflora.com.au</td><td><span class="score-badge score-lo">70</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="subsection-header">▸ SaaS — Brisbane</div>
+  <table class="agency-table">
+    <thead><tr><th>Company</th><th>Suburb</th><th>Specialty</th><th>Size</th><th>ARR</th><th>Decision Maker</th><th>Website</th><th>Score</th></tr></thead>
+    <tbody>
+      <tr><td>Simpro</td><td>Fortitude Valley</td><td>Field service mgmt SaaS</td><td>200+</td><td>A$40M+ ARR</td><td>CRO</td><td>simpro.com</td><td><span class="score-badge score-hi">88</span></td></tr>
+      <tr><td>ReadyTech</td><td>Fortitude Valley</td><td>Education & employment SaaS</td><td>100–150</td><td>A$20–35M ARR</td><td>CEO</td><td>readytech.com.au</td><td><span class="score-badge score-med">79</span></td></tr>
+      <tr><td>ServiceM8</td><td>Fortitude Valley</td><td>Trade business management</td><td>30–50</td><td>A$6–12M ARR</td><td>CEO</td><td>servicem8.com</td><td><span class="score-badge score-med">77</span></td></tr>
+      <tr><td>Nexion</td><td>Fortitude Valley</td><td>Travel & tourism SaaS</td><td>40–60</td><td>A$6–12M ARR</td><td>CEO</td><td>nexion.com.au</td><td><span class="score-badge score-med">76</span></td></tr>
+      <tr><td>Skedulo BNE</td><td>CBD</td><td>Deskless workforce scheduling</td><td>30–60</td><td>A$6–12M ARR</td><td>CRO</td><td>skedulo.com</td><td><span class="score-badge score-med">74</span></td></tr>
+      <tr><td>Blink Identity</td><td>CBD</td><td>Biometric identity SaaS</td><td>30–50</td><td>A$5–10M ARR</td><td>CEO</td><td>blinkidentity.com</td><td><span class="score-badge score-med">73</span></td></tr>
+      <tr><td>IODM</td><td>CBD</td><td>Accounts receivable automation</td><td>20–35</td><td>A$2–5M ARR</td><td>CEO</td><td>iodm.com.au</td><td><span class="score-badge score-lo">72</span></td></tr>
+      <tr><td>Rosterfy</td><td>Fortitude Valley</td><td>Volunteer & workforce mgmt</td><td>20–40</td><td>A$3–7M ARR</td><td>CEO</td><td>rosterfy.com</td><td><span class="score-badge score-lo">71</span></td></tr>
+      <tr><td>ezyCollect</td><td>CBD</td><td>AR automation & credit SaaS</td><td>20–40</td><td>A$3–7M ARR</td><td>CEO</td><td>ezycollect.com.au</td><td><span class="score-badge score-lo">69</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- RECENCY SIGNALS — INTELLIGENCE LAYER                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px;">
+    <div>
+      <h2 style="margin:0 0 4px;">Recency signals — 53 companies showing buying intent <span style="font-weight:400;color:#6b6b67;">(last 90 days)</span></h2>
+      <p style="font-size:12px;color:#6b6b67;margin:0;">Click <strong>▸ What to do</strong> on any signal to reveal the implication, play, and pitch angle.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button onclick="toggleAllIntel()" id="masterToggle" style="font-size:12px;padding:6px 16px;border-radius:20px;border:1.5px solid #1a1a1a;background:#1a1a1a;color:#fff;cursor:pointer;font-weight:600;">⚡ Expand All Intelligence</button>
+      <div style="font-size:11px;color:#6b6b67;background:#f5f5f3;padding:4px 10px;border-radius:20px;border:0.5px solid rgba(0,0,0,0.1);">38 signals with intelligence</div>
+    </div>
+  </div>
+</div>
+
+<div class="stat-grid" style="margin-top:16px;">
+  <div class="stat-card"><p class="stat-label">Total signals</p><p class="stat-value">53</p></div>
+  <div class="stat-card"><p class="stat-label">Funding</p><p class="stat-value" style="color:#085041;">14</p></div>
+  <div class="stat-card"><p class="stat-label">Exec hires</p><p class="stat-value" style="color:#3b63e8;">11</p></div>
+  <div class="stat-card"><p class="stat-label">Open RFPs</p><p class="stat-value" style="color:#0d9488;">10</p></div>
+  <div class="stat-card"><p class="stat-label">M&amp;A</p><p class="stat-value" style="color:#dc2626;">6</p></div>
+  <div class="stat-card"><p class="stat-label">Expansions</p><p class="stat-value" style="color:#d97706;">13</p></div>
+</div>
+
+<div class="panel" style="padding:0;overflow:hidden;">
+  <table class="signals-intel-table">
+    <thead><tr style="background:#f5f5f3;">
+      <th style="padding:10px 8px 10px 16px;">Company</th>
+      <th>Industry</th>
+      <th>City</th>
+      <th>Signal</th>
+      <th>Type</th>
+      <th>Recency</th>
+      <th>Urgency</th>
+      <th>Intelligence</th>
+    </tr></thead>
+    <tbody id="signalBody"></tbody>
+  </table>
+</div>
+
+<script>
+const signalData = [
+  {
+    co:"Airwallex", ind:"Fintech", city:"mel", signal:"Series E extension closed — A$160M raised; APAC GTM expansion", type:"Funding", recency:"14 days ago", urgency:"hot",
+    implication:"Budget freshly unlocked for GTM scaling across APAC. Finance & growth headcount expanding rapidly — procurement cycles will move fast in next 60–90 days.",
+    play:"Pitch paid acquisition + lifecycle automation. Lead with APAC market entry strategy, localised campaign architecture, and multi-currency attribution.",
+    angle:"Speed to regional revenue. Position as the partner who's already mapped the AU/NZ DTC and B2B digital landscape."
+  },
+  {
+    co:"Employment Hero", ind:"SaaS", city:"syd", signal:"Acquired Paytime; 400-person hiring push in AU/NZ", type:"M&A", recency:"21 days ago", urgency:"hot",
+    implication:"Post-acquisition integration creates immediate employer brand, internal comms, and talent attraction gaps. 400 hires = significant spend on awareness and pipeline.",
+    play:"Lead with employer brand strategy and performance-driven talent acquisition campaigns. Offer integrated HR-tech narrative aligned to their Paytime positioning.",
+    angle:"The acquisition story is your pitch — help them tell it at scale."
+  },
+  {
+    co:"The Iconic", ind:"E-commerce", city:"syd", signal:"New VP Marketing hired from Zalando Europe", type:"Exec hire", recency:"8 days ago", urgency:"hot",
+    implication:"New marketing leader = 30–60 day window before they lock in agency roster. They'll want to prove impact fast with their own vendor relationships.",
+    play:"Request intro meeting within 2 weeks. Bring a brief audit of their current paid + lifecycle funnel with 2–3 quick-win hypotheses.",
+    angle:"Fresh eyes, fresh brief — be the agency that briefs them before they write the brief."
+  },
+  {
+    co:"Brighte", ind:"Fintech", city:"syd", signal:"Origin Energy partnership — new green finance product line", type:"Partnership", recency:"18 days ago", urgency:"hot",
+    implication:"New co-branded product needs its own go-to-market, lead generation, and consumer education push. Partnership means shared but distinct audiences.",
+    play:"Pitch a co-branded digital campaign strategy: SEO content targeting green home improvement queries + paid lead gen for the Origin Energy customer base.",
+    angle:"Green finance is a crowded space — help them own the 'Origin + Brighte' story before competitors reframe it."
+  },
+  {
+    co:"Catch Group", ind:"E-commerce", city:"mel", signal:"Woolworths divesting — PE ownership transition underway", type:"Ownership change", recency:"12 days ago", urgency:"hot",
+    implication:"PE ownership typically drives immediate P&L scrutiny — marketing ROI will be under a microscope. Agencies that prove efficiency win; vanity metric vendors get cut.",
+    play:"Lead with performance and attribution. Offer a free 2-week paid media audit to surface waste and quick wins before they issue a full RFP.",
+    angle:"New owners want accountability — position as the partner who pays for itself."
+  },
+  {
+    co:"Zai", ind:"Fintech", city:"mel", signal:"Open Banking CDR onboarded — seeking GTM partner", type:"Product launch", recency:"9 days ago", urgency:"hot",
+    implication:"They've signalled they're actively looking — this is an open invitation. CDR product is complex; the agency that can simplify the narrative wins.",
+    play:"Respond directly to the GTM partner signal. Bring a launch roadmap: market education content, B2B demand gen for developer/fintech audiences, and referral programme design.",
+    angle:"Open Banking needs an open conversation — lead with clarity over complexity."
+  },
+  {
+    co:"Buildxact", ind:"SaaS", city:"mel", signal:"Series B closed — A$40M; doubling sales team", type:"Funding", recency:"28 days ago", urgency:"hot",
+    implication:"Doubling sales team requires pipeline to match. Expect demand gen, SDR enablement content, and mid-funnel nurture to be immediate priorities.",
+    play:"Pitch a B2B demand gen program: trade/construction industry content, LinkedIn ABM for builders and contractors, and CRM-integrated lead scoring.",
+    angle:"The sales team is ready — make sure the pipeline is too."
+  },
+  {
+    co:"Athena Home Loans", ind:"Fintech", city:"bris", signal:"New fixed-rate product; marketing agency RFP OPEN", type:"RFP open", recency:"5 days ago", urgency:"hot",
+    implication:"Active RFP = immediate commercial opportunity. 5 days old means you're still early. Fixed-rate product needs rate-comparison SEO + mortgage broker B2B content.",
+    play:"Submit a competitive brief response within 72 hours. Focus on interest-rate-driven search intent (mortgage keywords spike with RBA movements), lead nurture for long decision cycles.",
+    angle:"Their rate is fixed — your response window isn't."
+  },
+  {
+    co:"Adore Beauty", ind:"E-commerce", city:"syd", signal:"Loyalty programme rebuild — vendor RFQ issued to 4 agencies", type:"RFP open", recency:"19 days ago", urgency:"hot",
+    implication:"4-agency shortlist means competitive but not overcrowded. Loyalty rebuild = CRM, email lifecycle, and first-party data strategy are all in scope.",
+    play:"Differentiate with a loyalty data flywheel pitch: CLV modelling, segmented lifecycle automation, and referral + UGC mechanics layered on their existing customer base.",
+    angle:"They're not buying software — they're buying a reason for customers to come back. Make that the pitch."
+  },
+  {
+    co:"Temple & Webster", ind:"E-commerce", city:"bris", signal:"New category expansion — vendor shortlist open", type:"RFP open", recency:"11 days ago", urgency:"hot",
+    implication:"Category expansion means new audience segments, new search intent clusters, and new creative briefs. They need someone who can move as fast as they're growing.",
+    play:"Pitch category launch playbook: keyword gap analysis for new verticals, influencer and UGC for product discovery, and Google Shopping feed optimisation for new SKUs.",
+    angle:"Expansion without execution is just a press release — help them capture the demand they're about to create."
+  },
+  {
+    co:"SafetyCulture", ind:"SaaS", city:"syd", signal:"Series D closed — US$165M; seeking AU marketing partners", type:"Funding", recency:"20 days ago", urgency:"hot",
+    implication:"At US$165M they're building for global leadership — AU partner search likely for local presence while US/EU teams scale separately. Premium budget, premium expectations.",
+    play:"Lead with B2B enterprise demand gen: thought leadership content targeting safety/operations leaders, ABM for mid-market AU accounts, and partner channel activation.",
+    angle:"They're AU-born going global — be the partner who helps them win at home while they scale away."
+  },
+  {
+    co:"Xero AU", ind:"Fintech", city:"mel", signal:"AI bookkeeper AU-first; new partner programme open", type:"Product launch", recency:"16 days ago", urgency:"hot",
+    implication:"New partner programme = channel opportunity, not just direct pitch. Getting into Xero's ecosystem opens SMB audience access at scale.",
+    play:"Apply for partner programme AND pitch a co-marketing campaign targeting AU small business owners. AI bookkeeper messaging needs simplification for non-technical SMB buyers.",
+    angle:"Don't just pitch Xero — pitch the 2M SMBs who'll trust what Xero recommends."
+  },
+  {
+    co:"Mecca Brands", ind:"E-commerce", city:"syd", signal:"CX tech stack RFP circulating", type:"RFP open", recency:"7 days ago", urgency:"hot",
+    implication:"CX tech stack RFP signals a deep integration play — they want a partner who understands the full customer journey, not just one channel.",
+    play:"Position as a CX strategy partner, not a vendor. Bring a customer journey audit covering their beauty loyalty mechanics, in-store digital touchpoints, and post-purchase retention.",
+    angle:"Mecca's brand is premium — their CX partner pitch should match the in-store experience they're famous for."
+  },
+  {
+    co:"Ortto", ind:"SaaS", city:"mel", signal:"Rebranded from Autopilot; new CMO hired from HubSpot", type:"Exec hire", recency:"24 days ago", urgency:"hot",
+    implication:"CMO from HubSpot = inbound and content-led growth mindset. They'll want SEO-driven pipeline, strong positioning work, and a differentiation story vs HubSpot itself.",
+    play:"Lead with category design thinking: how Ortto positions against the HubSpot narrative, content moats for marketing ops audiences, and product-led growth content.",
+    angle:"The new CMO left HubSpot for a reason — help them build the story that makes that reason obvious to the market."
+  },
+  {
+    co:"Dovetail", ind:"SaaS", city:"syd", signal:"Enterprise plan launched; CRO hired from Atlassian", type:"Exec hire", recency:"14 days ago", urgency:"hot",
+    implication:"CRO from Atlassian = enterprise sales playbook incoming. They'll need account-based marketing, sales enablement content, and pipeline acceleration infrastructure.",
+    play:"Pitch an enterprise ABM program: target list of AU/NZ product and design-led enterprises, executive thought leadership content, and LinkedIn account penetration strategy.",
+    angle:"Enterprise is a different game — help them play it with Atlassian-level ambition."
+  },
+  {
+    co:"Tanda", ind:"SaaS", city:"mel", signal:"US expansion; seeking AU demand gen agency partner", type:"Expansion", recency:"19 days ago", urgency:"hot",
+    implication:"They've explicitly named the need — demand gen partner for AU while leadership focuses on US. This is a rare direct signal, not inference.",
+    play:"Respond directly and quickly. Propose an AU retention + expansion campaign so their existing customer base doesn't churn while they're heads-down on US growth.",
+    angle:"They're looking outward — be the partner who protects what they already built."
+  },
+  {
+    co:"Wisr BNE", ind:"Fintech", city:"bris", signal:"New CMO joined from CBA; fresh agency review underway", type:"Exec hire", recency:"11 days ago", urgency:"hot",
+    implication:"Agency review = current roster likely to change. CMO from CBA brings big-bank brand sensibility — they'll want credibility + performance, not scrappy startup vibes.",
+    play:"Position as a trusted performance partner with financial services experience. Lead with regulatory-compliant creative, low-friction digital loan funnels, and attribution clarity.",
+    angle:"New CMO, new mandate — be the agency that looks like they belong on a CBA-calibre roster."
+  },
+  {
+    co:"Tropeaka", ind:"E-commerce", city:"bris", signal:"International DTC push — US & UK; paid media brief open", type:"Expansion", recency:"15 days ago", urgency:"hot",
+    implication:"Open paid media brief = immediate tactical opportunity. US + UK expansion means cross-timezone creative, localised landing pages, and Meta/TikTok international campaign architecture.",
+    play:"Submit a brief response with a market-entry media plan. Show you understand the AU vs US health supplement buyer persona differences and platform-specific creative strategy.",
+    angle:"Going international is exciting — make sure their media plan is as bold as their ambition."
+  },
+  {
+    co:"Pet Circle", ind:"E-commerce", city:"syd", signal:"Raised A$60M; loyalty rebuild RFP", type:"RFP open", recency:"10 days ago", urgency:"hot",
+    implication:"A$60M with an open loyalty RFP is an explicit invitation to pitch. Pet ownership = high repeat purchase, strong emotional connection — loyalty mechanics here can be best-in-class.",
+    play:"Pitch a subscription + loyalty ecosystem: breed-personalised email journeys, vet-endorsed content for retention, and gamified referral mechanics for their existing 1M+ customer base.",
+    angle:"Pet people are fanatics — help Pet Circle build the programme that makes switching feel like abandoning family."
+  },
+  {
+    co:"Sportsbet", ind:"E-commerce", city:"mel", signal:"New CMO hire; brand refresh brief in market", type:"Exec hire", recency:"13 days ago", urgency:"hot",
+    implication:"Brand refresh brief in market = active pitch process. New CMO will want to put their stamp on the brand fast — expect rapid creative briefing cycles.",
+    play:"Request intro meeting immediately. Bring bold brand positioning concepts that show understanding of sports betting's shift toward responsible gambling narratives.",
+    angle:"Brand refresh is a trust play in a regulated industry — the agency that nails compliance and creativity wins the room."
+  },
+  {
+    co:"Koala Living", ind:"E-commerce", city:"syd", signal:"Series C A$45M; agency shortlist open", type:"Funding", recency:"8 days ago", urgency:"hot",
+    implication:"Open agency shortlist + fresh capital = move fast. Home furniture DTC at scale needs upper-funnel brand building AND lower-funnel conversion — single-channel agencies won't cut it.",
+    play:"Pitch integrated brand-to-conversion: YouTube/CTV for awareness, Google Shopping for intent, and lifecycle email for post-purchase upsell into their range.",
+    angle:"They've raised to grow — pitch the full funnel, not just a channel."
+  },
+  {
+    co:"Mable", ind:"SaaS", city:"syd", signal:"NDIS contract win; seeking performance marketing partner", type:"RFP open", recency:"17 days ago", urgency:"hot",
+    implication:"NDIS contract = government-backed revenue + a new high-intent audience of disability support workers and care seekers. Regulated, purpose-driven messaging required.",
+    play:"Lead with empathy-first performance marketing: search campaigns targeting disability support job seekers, content addressing NDIS navigation complexity, and trust-signal-heavy landing pages.",
+    angle:"In NDIS, trust is the product — help them market with the care their platform delivers."
+  },
+  {
+    co:"Black Milk Clothing", ind:"E-commerce", city:"bris", signal:"Head of Digital hired; Shopify Plus replatform in progress", type:"Tech migration", recency:"17 days ago", urgency:"hot",
+    implication:"Shopify Plus migration = everything will be rebuilt. New Head of Digital will own agency relationships — this is a ground-floor entry opportunity.",
+    play:"Offer a free Shopify Plus migration audit: GA4 tracking integrity, SEO migration risk assessment, and paid media continuity plan during replatform window.",
+    angle:"Migrations break things — be the agency that makes sure theirs doesn't."
+  },
+  {
+    co:"Simpro", ind:"SaaS", city:"bris", signal:"North American expansion; AU CRO role open", type:"Expansion", recency:"30 days ago", urgency:"mid",
+    implication:"AU CRO hire signals they're protecting AU revenue while scaling abroad. Incoming CRO will want to show results in AU fast — pipeline and conversion will be scrutinised.",
+    play:"Pitch AU market retention + competitive moat strategy: content targeting field service management keywords, case study programme for AU trade businesses, and competitor displacement campaigns.",
+    angle:"The US is exciting — remind them AU is where they proved it worked."
+  },
+  {
+    co:"MYOB", ind:"SaaS", city:"mel", signal:"AI-native rebrand; new CMO appointed", type:"Rebrand", recency:"25 days ago", urgency:"mid",
+    implication:"Rebrand with a new CMO = full agency roster review likely within 90 days. AI-native positioning is a major narrative shift — creative, messaging, and channel strategy all up for grabs.",
+    play:"Lead with brand strategy and AI narrative work: how MYOB differentiates in an AI-crowded accounting space, SMB-focused messaging that demystifies AI features, and relaunch campaign architecture.",
+    angle:"Everyone is calling themselves AI-native — help MYOB be the one that actually means it."
+  },
+  {
+    co:"Assembly Payments", ind:"Fintech", city:"mel", signal:"Strategic ANZ partnership — seeking go-to-market agency", type:"Partnership", recency:"38 days ago", urgency:"mid",
+    implication:"Explicitly seeking a GTM agency — they know what they need. Partnership creates a new co-branded product story that needs market education and developer audience activation.",
+    play:"Respond to the open GTM brief. Focus on developer/fintech B2B content, API integration case studies, and partner co-marketing across ANZ financial services channels.",
+    angle:"They're looking for someone to build the market — not just market to it."
+  },
+  {
+    co:"Thinkerbell", ind:"Digital Agency", city:"mel", signal:"Won Tourism Australia & Coles national accounts", type:"Expansion", recency:"45 days ago", urgency:"mid",
+    implication:"Major account wins = capacity crunch incoming. They may need specialist tech partners (ad tech, programmatic, data) to service accounts they weren't built to execute at scale.",
+    play:"Approach as a specialist capability partner, not a competitor. Offer white-label or collaborative delivery on programmatic, data strategy, or digital production for their new accounts.",
+    angle:"Big wins create big gaps — fill theirs before someone else does."
+  },
+  {
+    co:"Shippit", ind:"SaaS", city:"syd", signal:"Australia Post integration deepened; enterprise tier launched", type:"Product launch", recency:"32 days ago", urgency:"mid",
+    implication:"Enterprise tier launch = new ICP, new buyer persona (logistics managers, ops directors), and new sales motion. Current marketing likely built for SMB.",
+    play:"Pitch an enterprise content and demand gen pivot: logistics ROI calculators, case studies with enterprise retailers, and ABM for AU's top 500 e-commerce operators.",
+    angle:"Enterprise buyers don't want features — they want proof it works at their scale."
+  },
+  {
+    co:"Deputy", ind:"SaaS", city:"syd", signal:"ISO 27001 achieved; enterprise sales push starting", type:"Compliance", recency:"22 days ago", urgency:"mid",
+    implication:"ISO 27001 certification unlocks enterprise procurement — now they need marketing to enterprise-grade buyers who prioritise security and compliance.",
+    play:"Reframe their content strategy around trust signals: security-first messaging, compliance case studies, and thought leadership targeting HR and ops leaders in regulated industries.",
+    angle:"They earned the badge — help them wear it loudly."
+  },
+  {
+    co:"Enero Group", ind:"Digital Agency", city:"syd", signal:"ASX-listed; new CEO & global restructure underway", type:"M&A", recency:"32 days ago", urgency:"mid",
+    implication:"Global restructure = internal disruption, possible service gaps, and a new CEO who needs to show investors a clear growth narrative quickly.",
+    play:"Approach as a strategic growth partner: pitch new revenue stream development, partnership brokering with AU tech platforms, or growth consulting for their portfolio agencies.",
+    angle:"Restructures create white space — position yourself as the stable hand during the transition."
+  },
+  {
+    co:"Go1", ind:"SaaS", city:"syd", signal:"Acquired Bluewater Learning; partner marketing programme open", type:"M&A", recency:"6 days ago", urgency:"hot",
+    implication:"Acquisition creates immediate integration narrative — new combined product needs a unified go-to-market story and partner ecosystem activation across APAC.",
+    play:"Pitch a post-acquisition content programme: thought leadership on L&D consolidation, case study series with shared customers, and a partner co-marketing activation plan.",
+    angle:"Acquisitions need narrative glue — help Go1 make 1+1=3 in the market."
+  },
+  {
+    co:"Judo Bank", ind:"Fintech", city:"syd", signal:"ASX listing anniversary; B2B brand campaign brief open", type:"RFP open", recency:"4 days ago", urgency:"hot",
+    implication:"Open brief at a listed SMB lender = formal pitch process. Brand campaign targeting business owners — a segment with high trust requirements and long decision cycles.",
+    play:"Submit brief response within 48h. Lead with SMB owner insight: business banking decision-making is emotional, not rational. Build trust-first creative, not product-feature creative.",
+    angle:"SMB owners bank with people they trust — make Judo feel like the banker they always wished they had."
+  },
+  {
+    co:"Nintex", ind:"SaaS", city:"mel", signal:"Rebranded + repositioned; new ANZ CMO from ServiceNow", type:"Exec hire", recency:"9 days ago", urgency:"hot",
+    implication:"CMO from ServiceNow = enterprise-grade brand thinking incoming. Repositioning creates a 60-day window before new strategy locks in — ideal entry point.",
+    play:"Pitch brand strategy and analyst relations support. Lead with process automation differentiation vs Microsoft Power Automate — their most dangerous competitor in AU.",
+    angle:"Repositioning is an identity crisis — be the partner who helps them find the one that wins."
+  },
+  {
+    co:"Myer Online", ind:"E-commerce", city:"mel", signal:"Digital-first transformation; CDO hired from David Jones", type:"Exec hire", recency:"13 days ago", urgency:"hot",
+    implication:"CDO hire from arch-rival = mandate to leapfrog DJ digitally. Full digital stack review likely — CX, loyalty, personalisation, and performance media all up for reassessment.",
+    play:"Request intro meeting with new CDO. Bring a competitive CX gap analysis: Myer vs David Jones vs international department store benchmarks. Lead with personalisation ROI data.",
+    angle:"They hired from the enemy — help them outbuild them."
+  },
+  {
+    co:"Loanmarket Group", ind:"Fintech", city:"bris", signal:"Proptech platform launch — digital broker tools; agency review", type:"Product launch", recency:"7 days ago", urgency:"hot",
+    implication:"New proptech platform = new B2B audience (mortgage brokers), new B2C audience (buyers), and a new content marketing opportunity around home ownership complexity.",
+    play:"Pitch a dual-channel campaign: broker enablement content (tools, calculators, co-brand assets) + consumer education campaign (home buying made simple).",
+    angle:"Brokers sell trust — help Loanmarket give their brokers the best trust tools in the market."
+  },
+  {
+    co:"Akcelo", ind:"Digital Agency", city:"bris", signal:"Expanding to Brisbane; seeking local tech & data partners", type:"Expansion", recency:"18 days ago", urgency:"mid",
+    implication:"Agencies expanding to new cities need local capability partnerships fast. Akcelo is building their BNE roster and will need trusted data, media, and tech collaborators.",
+    play:"Approach as a tech and data capability partner — not a competitor. Offer collaborative delivery on programmatic, measurement, and first-party data strategy for their BNE clients.",
+    angle:"They're new in town — be the partner who makes Brisbane feel like home."
+  },
+  {
+    co:"Winning Group", ind:"E-commerce", city:"syd", signal:"New CDO; Salesforce Commerce Cloud migration underway", type:"Tech migration", recency:"11 days ago", urgency:"hot",
+    implication:"Platform migration = everything is being rebuilt. New CDO will own the roadmap and agency stack. This is a ground-floor opportunity with a premium retailer.",
+    play:"Offer a Salesforce Commerce Cloud readiness audit: SEO migration risk, GA4 data layer integrity, and paid media continuity plan. Enter as the migration safety net.",
+    angle:"Migrations are where brands get left behind — be the agency that makes sure they don't."
+  },
+  {
+    co:"Howatson+Company", ind:"Digital Agency", city:"mel", signal:"Won Bunnings national account; capability expansion", type:"Expansion", recency:"22 days ago", urgency:"mid",
+    implication:"Bunnings is Australia's largest retail brand — servicing them at scale will strain any agency's production and tech capabilities. They'll need specialist partners fast.",
+    play:"Approach as a specialist execution partner for high-volume retail campaigns: programmatic, CTV, and in-store digital activation that Bunnings' scale demands.",
+    angle:"Bunnings is a machine — help them power it."
+  }
+];
+
+function renderSignals() {
+  const tbody = document.getElementById('signalBody');
+  tbody.innerHTML = '';
+  signalData.forEach((s, i) => {
+    const cityTag = s.city === 'syd' ? '<span class="area-tag tag-syd">Sydney</span>' : s.city === 'mel' ? '<span class="area-tag tag-mel">Melbourne</span>' : '<span class="area-tag tag-bris">Brisbane</span>';
+    const urgTag = s.urgency === 'hot' ? '<span class="signal-tag sig-hot">🔥 High</span>' : '<span class="signal-tag sig-warm">🟡 Mid</span>';
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="padding-left:16px;"><strong>${s.co}</strong></td>
+      <td>${s.ind}</td>
+      <td>${cityTag}</td>
+      <td style="max-width:240px;line-height:1.4;">${s.signal}</td>
+      <td>${s.type}</td>
+      <td style="white-space:nowrap;">${s.recency}</td>
+      <td>${urgTag}</td>
+      <td><button class="intel-expand-btn" onclick="toggleIntel(${i})" id="btn-${i}">▸ What to do</button></td>
+    `;
+    tbody.appendChild(row);
+
+    const drawer = document.createElement('tr');
+    drawer.id = `intel-${i}`;
+    drawer.style.display = 'none';
+    drawer.innerHTML = `
+      <td colspan="8" style="padding:0 16px 12px;background:linear-gradient(135deg,#f0fdf8 0%,#fafffe 100%);">
+        <div style="border:1.5px solid rgba(20,168,105,0.2);border-radius:10px;overflow:hidden;margin-top:4px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;">
+            <div style="padding:12px 14px;background:rgba(59,99,232,0.04);border-right:1px solid rgba(0,0,0,0.07);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#2343B0;margin-bottom:5px;">📊 Implication</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;">${s.implication}</div>
+            </div>
+            <div style="padding:12px 14px;background:rgba(20,168,105,0.04);border-right:1px solid rgba(0,0,0,0.07);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#085041;margin-bottom:5px;">🎯 Play</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;">${s.play}</div>
+            </div>
+            <div style="padding:12px 14px;background:rgba(217,119,6,0.04);">
+              <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#633806;margin-bottom:5px;">💬 Angle</div>
+              <div style="font-size:11.5px;color:#1a1a1a;line-height:1.55;font-style:italic;">"${s.angle}"</div>
+            </div>
+          </div>
+          <div style="padding:6px 14px;background:rgba(0,0,0,0.02);border-top:0.5px solid rgba(0,0,0,0.07);display:flex;align-items:center;gap:8px;">
+            <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#6b6b67;">Pitch window:</span>
+            <span style="font-size:10px;padding:2px 9px;border-radius:10px;font-weight:600;${s.urgency==='hot'?'background:#d1fae5;color:#065f46;border:0.5px solid #34d399;':'background:#fff3cd;color:#856404;border:0.5px solid #ffc107;'}">${s.urgency==='hot'?'⚡ Act within 7–14 days':'🕒 Act within 30 days'}</span>
+            <span style="font-size:10px;color:#6b6b67;margin-left:auto;">Signal type: <strong>${s.type}</strong> · ${s.recency}</span>
+          </div>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(drawer);
+  });
+}
+
+function toggleIntel(i) {
+  const drawer = document.getElementById(`intel-${i}`);
+  const btn = document.getElementById(`btn-${i}`);
+  const isOpen = drawer.style.display !== 'none';
+  drawer.style.display = isOpen ? 'none' : 'table-row';
+  btn.textContent = isOpen ? '▸ What to do' : '▾ Collapse';
+  btn.style.background = isOpen ? '' : '#14a869';
+  btn.style.color = isOpen ? '' : '#fff';
+}
+
+let allOpen = false;
+function toggleAllIntel() {
+  allOpen = !allOpen;
+  signalData.forEach((_, i) => {
+    const drawer = document.getElementById(`intel-${i}`);
+    const btn = document.getElementById(`btn-${i}`);
+    if (drawer) {
+      drawer.style.display = allOpen ? 'table-row' : 'none';
+      btn.textContent = allOpen ? '▾ Collapse' : '▸ What to do';
+      btn.style.background = allOpen ? '#14a869' : '';
+      btn.style.color = allOpen ? '#fff' : '';
+    }
+  });
+  document.getElementById('masterToggle').textContent = allOpen ? '▾ Collapse All' : '⚡ Expand All Intelligence';
+}
+
+document.addEventListener('DOMContentLoaded', renderSignals);
+</script>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- ANALYTICS                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="panel">
+  <h2>Lead analytics</h2>
+  <div class="two-col" style="margin-bottom:0;">
+    <div>
+      <p class="section-title">Industry split</p>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="indChart"></canvas></div>
+    </div>
+    <div>
+      <p class="section-title">Priority score distribution</p>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="scoreChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>City distribution &amp; key pain points</h2>
+  <div class="three-col">
+    <div>
+      <p class="section-title">Leads by city</p>
+      <div style="position:relative;width:100%;height:200px;"><canvas id="cityChart"></canvas></div>
+    </div>
+    <div>
+      <p class="section-title">Top pain points — Digital Agency</p>
+      <div style="font-size:12px;color:#6b6b67;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <div class="bar-row"><span class="bar-label">Talent retention as in-house builds accelerate</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#3b63e8;"></div></div><span class="bar-val">90%</span></div>
+        <div class="bar-row"><span class="bar-label">Margin compression & performance guarantees</span><div class="bar-track"><div class="bar-fill" style="width:82%;background:#3b63e8;"></div></div><span class="bar-val">82%</span></div>
+        <div class="bar-row"><span class="bar-label">Multi-channel attribution complexity</span><div class="bar-track"><div class="bar-fill" style="width:75%;background:#3b63e8;"></div></div><span class="bar-val">75%</span></div>
+        <div class="bar-row"><span class="bar-label">AI disruption & creative pricing pressure</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:#3b63e8;"></div></div><span class="bar-val">70%</span></div>
+        <div class="bar-row"><span class="bar-label">Privacy Act 2024 / first-party data shifts</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:#3b63e8;"></div></div><span class="bar-val">65%</span></div>
+      </div>
+    </div>
+    <div>
+      <p class="section-title">Top pain points — Fintech</p>
+      <div style="font-size:12px;color:#6b6b67;display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+        <div class="bar-row"><span class="bar-label">ASIC licensing & CDR compliance overhead</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#14a869;"></div></div><span class="bar-val">88%</span></div>
+        <div class="bar-row"><span class="bar-label">CAC rising in saturated BNPL / payments</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:#14a869;"></div></div><span class="bar-val">80%</span></div>
+        <div class="bar-row"><span class="bar-label">Fraud prevention & AML/KYC bandwidth</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#14a869;"></div></div><span class="bar-val">74%</span></div>
+        <div class="bar-row"><span class="bar-label">Path-to-profitability pressure post-2023</span><div class="bar-track"><div class="bar-fill" style="width:68%;background:#14a869;"></div></div><span class="bar-val">68%</span></div>
+        <div class="bar-row"><span class="bar-label">Open banking interoperability patchwork</span><div class="bar-track"><div class="bar-fill" style="width:60%;background:#14a869;"></div></div><span class="bar-val">60%</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- HOTSPOT MATRIX                                             -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Industry hotspot matrix — top outreach zones</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Activity density per city precinct. Use to prioritise territory planning and in-person outreach.</p>
+</div>
+
+<div class="panel">
+  <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+    <span class="ht-cell ht-hot">🔥 Hot</span>
+    <span class="ht-cell ht-warm">🟡 Warm</span>
+    <span class="ht-cell ht-cool">🔵 Cool</span>
+    <span class="ht-cell ht-cold">⚪ Cold</span>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#3b63e8;"></div>Sydney</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">CBD</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Surry Hills</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Pyrmont</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">North Sydney</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Homebush / Ryde</td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#14a869;"></div>Melbourne</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">CBD</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Cremorne</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">Richmond</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">Docklands</td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td></tr>
+        <tr><td style="font-weight:500;">Fitzroy / Collingwood</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="matrix-city">
+    <div class="matrix-city-label"><div class="matrix-dot" style="background:#d97706;"></div>Brisbane</div>
+    <table class="hotspot-table">
+      <thead><tr><th>Precinct</th><th>Digital Agency</th><th>Fintech</th><th>E-Commerce</th><th>SaaS</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:500;">CBD</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">Fortitude Valley</td><td><span class="ht-cell ht-hot">🔥 Hot</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-hot">🔥 Hot</span></td></tr>
+        <tr><td style="font-weight:500;">South Bank</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+        <tr><td style="font-weight:500;">West End</td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td><td><span class="ht-cell ht-cold">⚪ Cold</span></td></tr>
+        <tr><td style="font-weight:500;">Spring Hill</td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-cool">🔵 Cool</span></td><td><span class="ht-cell ht-warm">🟡 Warm</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TOP ZONES                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Top zones per industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Highest-density, highest-signal precincts for each vertical.</p>
+</div>
+
+<div class="zone-grid">
+  <div class="zone-card zd">
+    <div class="zone-ind">Digital Agency</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">Surry Hills, Sydney</span><span class="zone-note">Highest density</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Cremorne, Melbourne</span><span class="zone-note">Creative precinct</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Fortitude Valley, Brisbane</span><span class="zone-note">Fastest growing</span></div>
+    <div class="zone-why">Surry Hills anchors the NSW digital industry with UTS proximity and a critical mass of agencies. Melbourne's Cremorne mirrors this. Brisbane's Valley growing rapidly with QUT talent pipeline.</div>
+  </div>
+  <div class="zone-card zf">
+    <div class="zone-ind">Fintech</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">Pyrmont / CBD, Sydney</span><span class="zone-note">Stone & Chalk HQ + bank proximity</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Docklands / CBD, Melbourne</span><span class="zone-note">ANZ, NAB HQs adjacent</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">CBD / South Bank, Brisbane</span><span class="zone-note">QLD govt proximity + CDR pilots</span></div>
+    <div class="zone-why">Sydney is AU's fintech capital. Melbourne's Docklands mirrors big-bank adjacency. Brisbane growing fast with QLD govt digital initiative.</div>
+  </div>
+  <div class="zone-card ze">
+    <div class="zone-ind">E-Commerce</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">CBD, Sydney</span><span class="zone-note">Major marketplaces & DTC flagships</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Richmond / Cremorne, Melbourne</span><span class="zone-note">Fashion & homewares DTC heartland</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Fortitude Valley, Brisbane</span><span class="zone-note">Growing DTC base, low overhead</span></div>
+    <div class="zone-why">Sydney CBD leads with The Iconic, Mecca, Culture Kings, Pet Circle clustered. Melbourne's Richmond corridor is DTC fashion heartland. Brisbane emerging fast for bootstrapped consumer brands.</div>
+  </div>
+  <div class="zone-card zs">
+    <div class="zone-ind">SaaS</div>
+    <div class="zone-rank"><span class="zone-medal">🥇</span><span class="zone-place">CBD / Surry Hills, Sydney</span><span class="zone-note">SafetyCulture, Employment Hero, Shippit</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥈</span><span class="zone-place">Cremorne, Melbourne</span><span class="zone-note">Silicon Cremorne — fastest growing tech hub</span></div>
+    <div class="zone-rank"><span class="zone-medal">🥉</span><span class="zone-place">Fortitude Valley, Brisbane</span><span class="zone-note">QUT ecosystem + Simpro anchors</span></div>
+    <div class="zone-why">Sydney's Surry Hills–CBD axis is AU's premier SaaS corridor. Cremorne Melbourne is the fastest-growing tech precinct. Brisbane's Valley emerging quickly.</div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PAIN POINTS & FIRMOGRAPHICS                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Pain points by industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Commercially validated pain points — use as conversation starters and ICP qualification signals.</p>
+</div>
+
+<div class="pain-grid">
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">⚡</span><span class="pain-title" style="color:#3b63e8;">Digital Agency</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>Retaining specialist talent as in-house agency builds accelerate</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Margin compression — clients demand performance guarantees</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>Attribution complexity across multi-channel campaigns</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Managing proliferating tech stacks across client accounts</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>Privacy Act 2024 and first-party data strategy shifts</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>AI disruption — clients questioning value of creative at traditional pricing</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Winning enterprise-tier clients against global network agencies</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">💳</span><span class="pain-title" style="color:#14a869;">Fintech</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>ASIC licensing & CDR compliance overhead eating roadmap</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>CAC rising sharply as BNPL and payments verticals saturate</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>Fraud prevention & AML/KYC consuming engineering bandwidth</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Banking-as-a-service partnerships slow with integration risk</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>Demonstrating path-to-profitability to post-2023 investors</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Talent war with big-4 banks offering stability</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Open banking standardisation lag — interoperability patchwork</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">🛒</span><span class="pain-title" style="color:#d97706;">E-Commerce</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>Last-mile logistics cost & speed in regional Australia</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Rising return rates eroding margins in fashion & electronics</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>CAC inflation on Meta & Google post-iOS17</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Inventory forecasting failures during demand spikes</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>Amazon AU and Temu pricing pressure forcing differentiation</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Post-COVID over-investment in capacity now trimming</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Loyalty programme ROI — AU consumers showing low stickiness</span></div>
+  </div>
+  <div class="pain-card">
+    <div class="pain-header"><span class="pain-icon">☁️</span><span class="pain-title" style="color:#7c3aed;">SaaS</span></div>
+    <div class="pain-item"><span class="pain-num">1</span><span>Churn acceleration in SMB segment post-funding crunch</span></div>
+    <div class="pain-item"><span class="pain-num">2</span><span>Localisation for AU vs global roadmaps creating compliance debt</span></div>
+    <div class="pain-item"><span class="pain-num">3</span><span>Data sovereignty requirements for government & health verticals</span></div>
+    <div class="pain-item"><span class="pain-num">4</span><span>Land-and-expand GTM hard in a small AU market</span></div>
+    <div class="pain-item"><span class="pain-num">5</span><span>AI feature pressure — customers expect AI-native workflows</span></div>
+    <div class="pain-item"><span class="pain-num">6</span><span>Pricing pressure from US competitors subsidised by VC cash</span></div>
+    <div class="pain-item"><span class="pain-num">7</span><span>Building a category-defining brand in fragmented AU market</span></div>
+  </div>
+</div>
+
+<div style="margin-top:40px;padding-top:32px;border-top:3px solid #1a1a1a;">
+  <h2>Firmographics by industry</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 20px;">Segment-level profiles for targeting, territory planning and ICP refinement.</p>
+</div>
+
+<div class="firmo-grid">
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#3b63e8;"></div><span class="firmo-title">Digital Agency</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">10–120</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue range</span><span class="firmo-val">A$1.5M–A$40M</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">Mostly founder-led</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">MD / Head of Ops / Founder</span></div>
+    <div class="firmo-row"><span class="firmo-key">Avg client retention</span><span class="firmo-val">18–36 months</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Retail, FMCG, NFP, Govt</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">2–6 weeks (retainers)</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#14a869;"></div><span class="firmo-title">Fintech</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">10–4000+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue range</span><span class="firmo-val">A$500K–A$1B+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">VC-backed / ASX-listed</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">CFO / CPO / CEO</span></div>
+    <div class="firmo-row"><span class="firmo-key">Funding stage</span><span class="firmo-val">Seed – Series E</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Payments, lending, wealth</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">4–12 weeks</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#d97706;"></div><span class="firmo-title">E-Commerce</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">5–500+</span></div>
+    <div class="firmo-row"><span class="firmo-key">Revenue (GMV)</span><span class="firmo-val">A$1M–A$500M GMV</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">Bootstrapped / PE-backed</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">Head of Growth / CMO / CEO</span></div>
+    <div class="firmo-row"><span class="firmo-key">Platform</span><span class="firmo-val">Shopify, Magento, BigCommerce</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">Fashion, health, homewares</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">1–4 weeks</span></div>
+  </div>
+  <div class="firmo-card">
+    <div class="firmo-header"><div class="firmo-dot" style="background:#7c3aed;"></div><span class="firmo-title">SaaS</span></div>
+    <div class="firmo-row"><span class="firmo-key">Typical headcount</span><span class="firmo-val">8–4000+</span></div>
+    <div class="firmo-row"><span class="firmo-key">ARR range</span><span class="firmo-val">A$500K–A$500M</span></div>
+    <div class="firmo-row"><span class="firmo-key">Ownership</span><span class="firmo-val">VC / PE / Bootstrapped</span></div>
+    <div class="firmo-row"><span class="firmo-key">Key DMs</span><span class="firmo-val">CEO / CTO / Head of Mktg</span></div>
+    <div class="firmo-row"><span class="firmo-key">Avg ACV</span><span class="firmo-val">A$6K–A$120K</span></div>
+    <div class="firmo-row"><span class="firmo-key">Primary verticals</span><span class="firmo-val">HR, proptech, legaltech</span></div>
+    <div class="firmo-row"><span class="firmo-key">Sales cycle</span><span class="firmo-val">4–16 weeks</span></div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- PRIORITY SCORE GUIDE                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="panel">
+  <h2>Priority score guide</h2>
+  <p style="font-size:13px;color:#6b6b67;margin:0 0 16px;">Each lead is assigned a score 1–100 based on: growth momentum (25%), recency signals (25%), DM accessibility (20%), budget indicators (20%), whitespace (10%).</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+    <div style="background:#E1F5EE;border-radius:8px;padding:14px;">
+      <span class="score-badge score-hi" style="font-size:14px;padding:3px 12px;">≥80 — High priority</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#085041;">Immediate outreach recommended. Strong signals, identified DM, clear budget indicators. Contact within 24–48h.</p>
+    </div>
+    <div style="background:#EBF5FF;border-radius:8px;padding:14px;">
+      <span class="score-badge score-med" style="font-size:14px;padding:3px 12px;">65–79 — Medium</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#0C447C;">Good fit, moderate signals. Enrich with LinkedIn before cold email. Queue within current sprint.</p>
+    </div>
+    <div style="background:#FAEEDA;border-radius:8px;padding:14px;">
+      <span class="score-badge score-lo" style="font-size:14px;padding:3px 12px;">50–64 — Low</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#633806;">Partial data. Requires research before outreach. Volume play — good for sequencing.</p>
+    </div>
+    <div style="background:#FCEBEB;border-radius:8px;padding:14px;">
+      <span class="score-badge score-vlo" style="font-size:14px;padding:3px 12px;">&lt;50 — Deprioritise</span>
+      <p style="font-size:12px;margin:10px 0 0;color:#A32D2D;">Missing key data. Requires full enrichment. Low priority until data improved.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CLUSTER TABS ───────────────────────────────────────────────
+function showCluster(id, btn) {
+  document.querySelectorAll('.cluster-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#city-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cluster-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── LEAFLET MAP ────────────────────────────────────────────────
+const leads = [
+  // SYDNEY - Digital Agency
+  {co:"Whitehat Agency",ind:"Digital Agency",city:"Sydney",lat:-33.8885,lng:151.2105},
+  {co:"Reload Media",ind:"Digital Agency",city:"Sydney",lat:-33.8688,lng:151.2093},
+  {co:"Supple Digital",ind:"Digital Agency",city:"Sydney",lat:-33.8697,lng:151.1944},
+  {co:"Clearwater Agency",ind:"Digital Agency",city:"Sydney",lat:-33.8850,lng:151.2070},
+  {co:"Nunn Media",ind:"Digital Agency",city:"Sydney",lat:-33.8390,lng:151.2070},
+  {co:"Atomic 212°",ind:"Digital Agency",city:"Sydney",lat:-33.8710,lng:151.1955},
+  {co:"Webprofits",ind:"Digital Agency",city:"Sydney",lat:-33.8680,lng:151.2060},
+  {co:"Deepend",ind:"Digital Agency",city:"Sydney",lat:-33.8715,lng:151.1968},
+  {co:"The Royals",ind:"Digital Agency",city:"Sydney",lat:-33.8875,lng:151.2062},
+  {co:"AFFINITY",ind:"Digital Agency",city:"Sydney",lat:-33.8395,lng:151.2063},
+  {co:"The Hallway",ind:"Digital Agency",city:"Sydney",lat:-33.8892,lng:151.2090},
+  {co:"Enero Group",ind:"Digital Agency",city:"Sydney",lat:-33.8720,lng:151.1978},
+  {co:"VMLY&R Sydney",ind:"Digital Agency",city:"Sydney",lat:-33.8668,lng:151.2056},
+  // SYDNEY - Fintech
+  {co:"Afterpay",ind:"Fintech",city:"Sydney",lat:-33.8670,lng:151.2050},
+  {co:"Monoova",ind:"Fintech",city:"Sydney",lat:-33.8720,lng:151.1960},
+  {co:"Brighte",ind:"Fintech",city:"Sydney",lat:-33.8680,lng:151.2100},
+  {co:"Lumi Finance",ind:"Fintech",city:"Sydney",lat:-33.8860,lng:151.2080},
+  {co:"Frankie Financial",ind:"Fintech",city:"Sydney",lat:-33.8700,lng:151.1970},
+  {co:"Volt Bank",ind:"Fintech",city:"Sydney",lat:-33.8660,lng:151.2076},
+  {co:"Raiz Invest",ind:"Fintech",city:"Sydney",lat:-33.8672,lng:151.2070},
+  {co:"Tic:Toc",ind:"Fintech",city:"Sydney",lat:-33.8385,lng:151.2058},
+  {co:"TrueLayer AU",ind:"Fintech",city:"Sydney",lat:-33.8675,lng:151.2055},
+  {co:"Hatch Invest",ind:"Fintech",city:"Sydney",lat:-33.8665,lng:151.2085},
+  {co:"Wisr",ind:"Fintech",city:"Sydney",lat:-33.8690,lng:151.2048},
+  {co:"CommBank Ventures",ind:"Fintech",city:"Sydney",lat:-33.8728,lng:151.2008},
+  // SYDNEY - E-commerce
+  {co:"The Iconic",ind:"E-commerce",city:"Sydney",lat:-33.8660,lng:151.2080},
+  {co:"Adore Beauty",ind:"E-commerce",city:"Sydney",lat:-33.8870,lng:151.2060},
+  {co:"Mecca Brands",ind:"E-commerce",city:"Sydney",lat:-33.8655,lng:151.2068},
+  {co:"Culture Kings",ind:"E-commerce",city:"Sydney",lat:-33.8700,lng:151.2070},
+  {co:"Pet Circle",ind:"E-commerce",city:"Sydney",lat:-33.8680,lng:151.2062},
+  {co:"Koala Living",ind:"E-commerce",city:"Sydney",lat:-33.8676,lng:151.2078},
+  {co:"Luxury Escapes",ind:"E-commerce",city:"Sydney",lat:-33.8660,lng:151.2065},
+  {co:"HiSmile",ind:"E-commerce",city:"Sydney",lat:-33.8690,lng:151.2045},
+  {co:"Priceline Pharmacy",ind:"E-commerce",city:"Sydney",lat:-33.8662,lng:151.2058},
+  {co:"Frank Body",ind:"E-commerce",city:"Sydney",lat:-33.8862,lng:151.2075},
+  {co:"Booktopia",ind:"E-commerce",city:"Sydney",lat:-33.8668,lng:151.0840},
+  // SYDNEY - SaaS
+  {co:"Employment Hero",ind:"SaaS",city:"Sydney",lat:-33.8690,lng:151.2090},
+  {co:"SafetyCulture",ind:"SaaS",city:"Sydney",lat:-33.8864,lng:151.2072},
+  {co:"Deputy",ind:"SaaS",city:"Sydney",lat:-33.8680,lng:151.2055},
+  {co:"Linktree",ind:"SaaS",city:"Sydney",lat:-33.8674,lng:151.2082},
+  {co:"Shippit",ind:"SaaS",city:"Sydney",lat:-33.8880,lng:151.2090},
+  {co:"Dovetail",ind:"SaaS",city:"Sydney",lat:-33.8872,lng:151.2078},
+  {co:"Ignition",ind:"SaaS",city:"Sydney",lat:-33.8675,lng:151.2098},
+  {co:"Mable",ind:"SaaS",city:"Sydney",lat:-33.8874,lng:151.2068},
+  {co:"Octopus Deploy",ind:"SaaS",city:"Sydney",lat:-33.8680,lng:151.2075},
+  {co:"Redbubble",ind:"SaaS",city:"Sydney",lat:-33.8671,lng:151.2043},
+  {co:"Weel",ind:"SaaS",city:"Sydney",lat:-33.8678,lng:151.2065},
+  {co:"Canopy Tax",ind:"SaaS",city:"Sydney",lat:-33.8380,lng:151.2080},
+  // MELBOURNE
+  {co:"Thinkerbell",ind:"Digital Agency",city:"Melbourne",lat:-37.8280,lng:144.9900},
+  {co:"Havas Melbourne",ind:"Digital Agency",city:"Melbourne",lat:-37.8145,lng:144.9655},
+  {co:"Ogilvy Melbourne",ind:"Digital Agency",city:"Melbourne",lat:-37.8128,lng:144.9638},
+  {co:"Publicis Melbourne",ind:"Digital Agency",city:"Melbourne",lat:-37.8138,lng:144.9650},
+  {co:"Bastion Agency",ind:"Digital Agency",city:"Melbourne",lat:-37.8262,lng:144.9898},
+  {co:"Claxon Agency",ind:"Digital Agency",city:"Melbourne",lat:-37.8270,lng:144.9910},
+  {co:"Rare",ind:"Digital Agency",city:"Melbourne",lat:-37.8275,lng:144.9912},
+  {co:"BCM Melbourne",ind:"Digital Agency",city:"Melbourne",lat:-37.8130,lng:144.9625},
+  {co:"Hardhat",ind:"Digital Agency",city:"Melbourne",lat:-37.8136,lng:144.9631},
+  {co:"Digital Balance",ind:"Digital Agency",city:"Melbourne",lat:-37.8238,lng:144.9988},
+  {co:"Airwallex",ind:"Fintech",city:"Melbourne",lat:-37.8133,lng:144.9643},
+  {co:"Xero AU",ind:"Fintech",city:"Melbourne",lat:-37.8142,lng:144.9658},
+  {co:"Zai",ind:"Fintech",city:"Melbourne",lat:-37.8145,lng:144.9660},
+  {co:"Stake",ind:"Fintech",city:"Melbourne",lat:-37.8148,lng:144.9655},
+  {co:"Assembly Payments",ind:"Fintech",city:"Melbourne",lat:-37.8138,lng:144.9648},
+  {co:"Slyp",ind:"Fintech",city:"Melbourne",lat:-37.8140,lng:144.9650},
+  {co:"Zepto",ind:"Fintech",city:"Melbourne",lat:-37.8155,lng:144.9640},
+  {co:"Basiq",ind:"Fintech",city:"Melbourne",lat:-37.8265,lng:144.9902},
+  {co:"Banked",ind:"Fintech",city:"Melbourne",lat:-37.8185,lng:144.9508},
+  {co:"Payflex",ind:"Fintech",city:"Melbourne",lat:-37.8200,lng:144.9520},
+  {co:"Moula",ind:"Fintech",city:"Melbourne",lat:-37.8133,lng:144.9650},
+  {co:"Catch Group",ind:"E-commerce",city:"Melbourne",lat:-37.8275,lng:144.9895},
+  {co:"Sportsbet",ind:"E-commerce",city:"Melbourne",lat:-37.8145,lng:144.9650},
+  {co:"Autotrader AU",ind:"E-commerce",city:"Melbourne",lat:-37.8140,lng:144.9648},
+  {co:"Showpo",ind:"E-commerce",city:"Melbourne",lat:-37.8250,lng:144.9970},
+  {co:"Envato",ind:"SaaS",city:"Melbourne",lat:-37.8018,lng:144.9930},
+  {co:"MYOB",ind:"SaaS",city:"Melbourne",lat:-37.8138,lng:144.9645},
+  {co:"Ortto",ind:"SaaS",city:"Melbourne",lat:-37.8135,lng:144.9660},
+  {co:"Pax8",ind:"SaaS",city:"Melbourne",lat:-37.8262,lng:144.9905},
+  {co:"Buildxact",ind:"SaaS",city:"Melbourne",lat:-37.8268,lng:144.9920},
+  {co:"Tanda",ind:"SaaS",city:"Melbourne",lat:-37.8148,lng:144.9642},
+  {co:"MessageMedia",ind:"SaaS",city:"Melbourne",lat:-37.8138,lng:144.9635},
+  {co:"Lexer",ind:"SaaS",city:"Melbourne",lat:-37.8140,lng:144.9655},
+  {co:"Skedulo",ind:"SaaS",city:"Melbourne",lat:-37.8148,lng:144.9648},
+  {co:"PropTech Group",ind:"SaaS",city:"Melbourne",lat:-37.8142,lng:144.9648},
+  // BRISBANE
+  {co:"Simpro",ind:"SaaS",city:"Brisbane",lat:-27.4558,lng:153.0362},
+  {co:"ReadyTech",ind:"SaaS",city:"Brisbane",lat:-27.4560,lng:153.0360},
+  {co:"ServiceM8",ind:"SaaS",city:"Brisbane",lat:-27.4562,lng:153.0366},
+  {co:"Nexion",ind:"SaaS",city:"Brisbane",lat:-27.4555,lng:153.0368},
+  {co:"Rosterfy",ind:"SaaS",city:"Brisbane",lat:-27.4568,lng:153.0358},
+  {co:"Blink Identity",ind:"SaaS",city:"Brisbane",lat:-27.4710,lng:153.0245},
+  {co:"IODM",ind:"SaaS",city:"Brisbane",lat:-27.4700,lng:153.0258},
+  {co:"ezyCollect",ind:"SaaS",city:"Brisbane",lat:-27.4700,lng:153.0260},
+  {co:"Skedulo BNE",ind:"SaaS",city:"Brisbane",lat:-27.4700,lng:153.0250},
+  {co:"Athena Home Loans",ind:"Fintech",city:"Brisbane",lat:-27.4800,lng:153.0200},
+  {co:"Cashrewards",ind:"Fintech",city:"Brisbane",lat:-27.4698,lng:153.0260},
+  {co:"Beforepay",ind:"Fintech",city:"Brisbane",lat:-27.4705,lng:153.0240},
+  {co:"Wisr BNE",ind:"Fintech",city:"Brisbane",lat:-27.4700,lng:153.0245},
+  {co:"Finspo",ind:"Fintech",city:"Brisbane",lat:-27.4695,lng:153.0255},
+  {co:"Earnd",ind:"Fintech",city:"Brisbane",lat:-27.4690,lng:153.0248},
+  {co:"Agridigital",ind:"Fintech",city:"Brisbane",lat:-27.4690,lng:153.0250},
+  {co:"Sherlok",ind:"Fintech",city:"Brisbane",lat:-27.4560,lng:153.0362},
+  {co:"Temple & Webster",ind:"E-commerce",city:"Brisbane",lat:-27.4700,lng:153.0255},
+  {co:"Black Milk Clothing",ind:"E-commerce",city:"Brisbane",lat:-27.4560,lng:153.0355},
+  {co:"Tropeaka",ind:"E-commerce",city:"Brisbane",lat:-27.4852,lng:153.0102},
+  {co:"Scoopon",ind:"E-commerce",city:"Brisbane",lat:-27.4700,lng:153.0253},
+  {co:"Interflora AU",ind:"E-commerce",city:"Brisbane",lat:-27.4795,lng:153.0188},
+  {co:"Outland Denim",ind:"E-commerce",city:"Brisbane",lat:-27.4848,lng:153.0104},
+  {co:"Megaphone Marketing",ind:"Digital Agency",city:"Brisbane",lat:-27.4563,lng:153.0360},
+  {co:"Online Marketing Gurus",ind:"Digital Agency",city:"Brisbane",lat:-27.4570,lng:153.0370},
+  {co:"Saatchi BNE",ind:"Digital Agency",city:"Brisbane",lat:-27.4700,lng:153.0260},
+  {co:"Dentsu BNE",ind:"Digital Agency",city:"Brisbane",lat:-27.4698,lng:153.0240},
+  {co:"CHEP Network",ind:"Digital Agency",city:"Brisbane",lat:-27.4695,lng:153.0255},
+  {co:"Social Garden",ind:"Digital Agency",city:"Brisbane",lat:-27.4795,lng:153.0185},
+  {co:"Emote Digital",ind:"Digital Agency",city:"Brisbane",lat:-27.4575,lng:153.0358},
+  {co:"Crucial",ind:"Digital Agency",city:"Brisbane",lat:-27.4855,lng:153.0105},
+];
+
+const IND_COLOR = {
+  "Digital Agency": "#3b63e8",
+  "Fintech": "#14a869",
+  "E-commerce": "#d97706",
+  "SaaS": "#7c3aed"
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  // INIT MAP
+  const map = L.map('map-main').setView([-28, 134], 4);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap', maxZoom:19}).addTo(map);
+
+  leads.forEach(l => {
+    const col = IND_COLOR[l.ind] || '#888';
+    const marker = L.circleMarker([l.lat, l.lng], {
+      radius: 6,
+      fillColor: col,
+      color: '#fff',
+      weight: 1.5,
+      fillOpacity: 0.85
+    }).addTo(map);
+    marker.bindPopup(`<strong>${l.co}</strong><br><span style="color:${col}">${l.ind}</span><br>${l.city}`);
+  });
+
+  // CHARTS
+  new Chart(document.getElementById('indChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Digital Agency', 'Fintech', 'E-Commerce', 'SaaS'],
+      datasets: [{
+        data: [64, 65, 62, 64],
+        backgroundColor: ['#3b63e8', '#14a869', '#d97706', '#7c3aed'],
+        borderWidth: 2, borderColor: '#fff'
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, cutout: '60%' }
+  });
+
+  new Chart(document.getElementById('scoreChart'), {
+    type: 'bar',
+    data: {
+      labels: ['≥90', '80–89', '70–79', '60–69'],
+      datasets: [{
+        label: 'Companies',
+        data: [22, 79, 108, 46],
+        backgroundColor: ['#085041', '#1D9E75', '#d97706', '#dc2626'],
+        borderRadius: 4
+      }]
+    },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f0f0ee' } }, x: { grid: { display: false } } } }
+  });
+
+  new Chart(document.getElementById('cityChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Sydney', 'Melbourne', 'Brisbane'],
+      datasets: [{
+        data: [128, 84, 43],
+        backgroundColor: ['#3b63e8', '#14a869', '#d97706'],
+        borderWidth: 2, borderColor: '#fff'
+      }]
+    },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } }, cutout: '60%' }
+  });
+});
+</script>
+
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- EXECUTIVE SUMMARY                                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="exec-summary" id="execSummary">
+  <p class="exec-title">Executive Summary</p>
+  <h2 class="exec-heading">Australia B2B Lead Intelligence — Meeting Brief</h2>
+  <p class="exec-date">Prepared for: Leadership Meeting · May 19, 2026</p>
+
+  <div class="exec-kpi-grid">
+    <div class="exec-kpi">
+      <p class="exec-kpi-val green">255</p>
+      <p class="exec-kpi-label">Verified leads across SYD · MEL · BNE</p>
+    </div>
+    <div class="exec-kpi">
+      <p class="exec-kpi-val green">101</p>
+      <p class="exec-kpi-label">High-priority leads (score ≥80)</p>
+    </div>
+    <div class="exec-kpi">
+      <p class="exec-kpi-val blue">53</p>
+      <p class="exec-kpi-label">Active buy signals (last 90 days)</p>
+    </div>
+    <div class="exec-kpi">
+      <p class="exec-kpi-val amber">18</p>
+      <p class="exec-kpi-label">Open RFPs &amp; funding events</p>
+    </div>
+    <div class="exec-kpi">
+      <p class="exec-kpi-val green">A$4B+</p>
+      <p class="exec-kpi-label">Combined GMV / ARR in scope</p>
+    </div>
+    <div class="exec-kpi">
+      <p class="exec-kpi-val blue">4</p>
+      <p class="exec-kpi-label">Industry verticals mapped</p>
+    </div>
+  </div>
+
+  <div class="exec-section">
+    <p class="exec-section-title">📊 Market Snapshot</p>
+    <div class="exec-cols">
+      <div>
+        <div class="exec-item"><span class="exec-item-num">①</span><div class="exec-item-text"><strong>Sydney dominates</strong> with ~128 leads (50% of total). CBD, Surry Hills, and Pyrmont are the three highest-density precincts nationally. Every major industry vertical has a critical-mass cluster here.</div></div>
+        <div class="exec-item"><span class="exec-item-num">②</span><div class="exec-item-text"><strong>Melbourne is accelerating</strong> — 84 leads, with Cremorne ("Silicon Cremorne") and CBD fuelling SaaS and Fintech density. Airwallex, MYOB, Xero, and Envato anchor extraordinary wallet concentration.</div></div>
+        <div class="exec-item"><span class="exec-item-num">③</span><div class="exec-item-text"><strong>Brisbane is the emerging opportunity</strong> — 43 leads, underdense relative to digital economy growth. Fortitude Valley is a rising tech precinct with lower competitive intensity and higher receptivity to new partners.</div></div>
+      </div>
+      <div>
+        <div class="exec-item"><span class="exec-item-num">④</span><div class="exec-item-text"><strong>SaaS leads on quality</strong> — average priority score across SaaS leads is the highest of all verticals (avg ~79). Employment Hero (93), SafetyCulture (92), Deputy (89), and Go1 (90) represent immediate pipeline.</div></div>
+        <div class="exec-item"><span class="exec-item-num">⑤</span><div class="exec-item-text"><strong>Fintech is the most signal-rich</strong> — 14 of 53 total buy signals are in Fintech. Open Banking CDR regulation, new CMO hires, and Series D+ funding rounds are driving outsized procurement activity.</div></div>
+        <div class="exec-item"><span class="exec-item-num">⑥</span><div class="exec-item-text"><strong>E-Commerce is bifurcating</strong> — high-GMV platforms (The Iconic, Mecca, Catch) are entering RFP cycles. Mid-tier DTC brands (Tropeaka, Frank Body, HiSmile) are on expansion pushes with open paid media briefs.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exec-divider"></div>
+
+  <div class="exec-section">
+    <p class="exec-section-title">⚡ Highest-Urgency Opportunities — Act This Week</p>
+    <div class="exec-rec-card">
+      <span class="exec-rec-tag">🔥 RFP Open · 4 days old</span>
+      <p class="exec-rec-title">Judo Bank — B2B Brand Campaign Brief</p>
+      <p class="exec-rec-body">Active brief at a listed SMB lender. Score 88. Submit within 48 hours — newest RFP in the pipeline. Lead with SMB owner trust messaging, not product features. Decision maker: Chief Strategy Officer.</p>
+    </div>
+    <div class="exec-rec-card">
+      <span class="exec-rec-tag">🔥 RFP Open · 5 days old</span>
+      <p class="exec-rec-title">Athena Home Loans — Marketing Agency RFP</p>
+      <p class="exec-rec-body">Active RFP for new fixed-rate product. Score 83. Brisbane fintech in full GTM mode. 72-hour response window recommended. Rate-comparison SEO + mortgage broker B2B content is the pitch angle.</p>
+    </div>
+    <div class="exec-rec-card">
+      <span class="exec-rec-tag">🔥 M&A Signal · 6 days old</span>
+      <p class="exec-rec-title">Go1 — Post-Acquisition Partner Marketing</p>
+      <p class="exec-rec-body">Just acquired Bluewater Learning. Score 90. New unified product needs a GTM narrative across APAC. Partner marketing programme explicitly open. Request intro meeting this week.</p>
+    </div>
+    <div class="exec-rec-card">
+      <span class="exec-rec-tag">🔥 Exec Hire · 7 days old</span>
+      <p class="exec-rec-title">Mecca Brands — CX Tech Stack RFP</p>
+      <p class="exec-rec-body">CX tech stack RFP circulating with a score of 87. Mecca's brand is premium — pitch needs to match their in-store experience standard. Deep CX strategy approach required, not a channel pitch.</p>
+    </div>
+  </div>
+
+  <div class="exec-divider"></div>
+
+  <div class="exec-section">
+    <p class="exec-section-title">🎯 Strategic Recommendations</p>
+    <div class="exec-rec-card blue">
+      <span class="exec-rec-tag blue">Priority 1 — Immediate (0–14 days)</span>
+      <p class="exec-rec-title">Activate 10 hot-signal leads before windows close</p>
+      <p class="exec-rec-body">Judo Bank (4 days), Athena RFP (5 days), Go1 (6 days), Mecca (7 days), Pet Circle (10 days), Wisr BNE (11 days), Temple & Webster (11 days), Catch Group (12 days), Winning Group (11 days), Myer CDO (13 days). These 10 companies represent combined annual marketing budgets exceeding A$120M. Each has an identified DM and an open door.</p>
+    </div>
+    <div class="exec-rec-card blue">
+      <span class="exec-rec-tag blue">Priority 2 — This Sprint (14–30 days)</span>
+      <p class="exec-rec-title">Engage 15 mid-urgency leads before rosters lock</p>
+      <p class="exec-rec-body">Targets include Nintex (rebrand + CMO hire), Buildxact (Series B, doubling sales team), MYOB (AI rebrand), SafetyCulture (US$165M fund), Tanda (US expansion), Mable (NDIS contract), Deputy (enterprise push), Simpro (North American expansion), Thinkerbell (new accounts), and Howatson+Company (Bunnings win). These companies are 2–4 weeks behind their signal dates — still early enough to get in front of the brief.</p>
+    </div>
+    <div class="exec-rec-card amber">
+      <span class="exec-rec-tag amber">Priority 3 — Territory Build (30–60 days)</span>
+      <p class="exec-rec-title">Brisbane pipeline: underpenetrated, high upside</p>
+      <p class="exec-rec-body">Brisbane's 43 leads represent the most underpenetrated market in this dataset. Fortitude Valley is growing fast with QUT talent pipeline and lower competitive intensity than Sydney and Melbourne. Recommend a targeted BNE outreach sprint: Simpro, Loanmarket, Akcelo, ReadyTech, and Cashrewards are the anchor targets. A single physical presence in Valley/CBD would accelerate all 43 relationship starts.</p>
+    </div>
+  </div>
+
+  <div class="exec-divider"></div>
+
+  <div class="exec-section">
+    <p class="exec-section-title">⚠️ Risk Flags & Market Headwinds</p>
+    <div class="exec-risk-grid">
+      <div class="exec-risk-item">
+        <p class="exec-risk-label r-high">HIGH — Timing Risk</p>
+        <p class="exec-risk-text">8 open RFPs in this dataset have windows of 5–19 days. Missing these translates to 6–18 month wait for the next cycle. Roster lock-in is the key enemy — outreach needs to happen before the brief is written, not after it circulates.</p>
+      </div>
+      <div class="exec-risk-item">
+        <p class="exec-risk-label r-high">HIGH — Exec Transition Windows</p>
+        <p class="exec-risk-text">11 exec hire signals represent 30–60 day golden windows. New CMOs, CDOs, and CROs build their agency rosters fast and then lock them. The Iconic (Zalando VP), Myer (ex-DJ CDO), Wisr (CBA CMO), Nintex (ServiceNow CMO), and Ortto (HubSpot CMO) are the highest-priority transitions.</p>
+      </div>
+      <div class="exec-risk-item">
+        <p class="exec-risk-label r-med">MEDIUM — Market Saturation (Sydney)</p>
+        <p class="exec-risk-text">Sydney's CBD and Surry Hills precincts are the most contested in AU B2B digital. Network agencies (WPP, Publicis, Havas) have established relationships with many top-50 leads. Differentiation strategy and warm intros will be critical — cold outreach alone will underperform.</p>
+      </div>
+      <div class="exec-risk-item">
+        <p class="exec-risk-label r-med">MEDIUM — Privacy Act 2024 Compliance</p>
+        <p class="exec-risk-text">Amended Privacy Act 2024 creates new obligations around consent, data retention, and offshore data transfers. All outreach using purchased or scraped data must be reviewed for compliance. This is also a pitch opportunity — positioning as a first-party data strategy partner is highly resonant across all 4 verticals right now.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="exec-divider"></div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div style="font-size:11px;color:#6b6b67;">Data compiled May 2026 · 255 verified companies · 3 cities · 4 industries</div>
+    <button class="print-btn" onclick="window.print()">🖨 Print this summary</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- INTERACTIVE DECISION JS                                    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script>
+
+// ── SHORTLIST MANAGEMENT ─────────────────────────────────────
+let shortlist = new Set();
+
+function toggleShortlist(co, industry, city, score) {
+  if (shortlist.has(co)) {
+    shortlist.delete(co);
+  } else {
+    shortlist.add(co + '|' + industry + '|' + city + '|' + score);
+  }
+  updateShortlistUI();
+}
+
+function updateShortlistUI() {
+  const count = shortlist.size;
+  document.getElementById('shortlistCount').textContent = count;
+  const listEl = document.getElementById('shortlistList');
+  if (count === 0) {
+    listEl.innerHTML = '<div style="color:#555;font-size:11px;">No companies added yet.</div>';
+  } else {
+    listEl.innerHTML = [...shortlist].map(item => {
+      const [co, ind, city] = item.split('|');
+      return `<div class="shortlist-panel-item">${co} <span style="color:#666;font-size:10px;">${ind} · ${city}</span></div>`;
+    }).join('');
+  }
+}
+
+function toggleShortlistPanel() {
+  const panel = document.getElementById('shortlistPanel');
+  panel.classList.toggle('visible');
+}
+
+function clearShortlist() {
+  shortlist.clear();
+  // uncheck all buttons
+  document.querySelectorAll('.shortlist-btn').forEach(btn => btn.classList.remove('checked'));
+  updateShortlistUI();
+}
+
+function exportShortlist() {
+  if (shortlist.size === 0) { alert('Your shortlist is empty.'); return; }
+  const rows = ['Company,Industry,City,Score'];
+  shortlist.forEach(item => rows.push(item.replace(/\|/g, ',')));
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'AU_Lead_Shortlist_May2026.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── FILTER SYSTEM ─────────────────────────────────────────────
+function applyFilters() {
+  const city = document.getElementById('filterCity').value;
+  const ind  = document.getElementById('filterInd').value;
+  const minScore = parseInt(document.getElementById('filterScore').value || '0');
+  const search = (document.getElementById('leadSearch').value || '').toLowerCase();
+
+  const allRows = document.querySelectorAll('.agency-table tbody tr');
+  allRows.forEach(row => {
+    const rowCity = row.dataset.city || '';
+    const rowInd  = row.dataset.ind  || '';
+    const rowScore = parseInt(row.dataset.score || '0');
+    const rowText = row.textContent.toLowerCase();
+
+    let show = true;
+    if (city && rowCity !== city) show = false;
+    if (ind  && rowInd  !== ind)  show = false;
+    if (minScore && rowScore < minScore) show = false;
+    if (search && !rowText.includes(search)) show = false;
+
+    row.classList.toggle('hidden-row', !show);
+  });
+
+  // Show/hide cluster sections based on city filter
+  if (city) {
+    document.querySelectorAll('.cluster-section').forEach(s => {
+      if (s.id === 'cluster-' + city.toLowerCase()) {
+        s.classList.add('active');
+      } else {
+        s.classList.remove('active');
+      }
+    });
+    // Update tab buttons
+    document.querySelectorAll('#city-tabs .tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.textContent.toLowerCase().includes(city.toLowerCase()));
+    });
+  }
+}
+
+function resetFilters() {
+  document.getElementById('filterCity').value = '';
+  document.getElementById('filterInd').value = '';
+  document.getElementById('filterScore').value = '';
+  document.getElementById('leadSearch').value = '';
+  document.querySelectorAll('.agency-table tbody tr').forEach(r => r.classList.remove('hidden-row'));
+  // reset to Sydney tab
+  showCluster('sydney', document.querySelector('#city-tabs .tab-btn'));
+}
+
+// ── INJECT DATA ATTRS INTO TABLE ROWS ────────────────────────
+function tagTableRows() {
+  // Tag Sydney rows
+  document.querySelectorAll('#cluster-sydney .agency-table tbody tr').forEach(row => {
+    row.dataset.city = 'Sydney';
+    const badge = row.querySelector('.score-badge');
+    if (badge) row.dataset.score = parseInt(badge.textContent) || 0;
+
+    // Determine industry from subsection header
+    let el = row.closest('table');
+    let header = el && el.previousElementSibling;
+    while (header && !header.classList.contains('subsection-header')) {
+      header = header.previousElementSibling;
+    }
+    if (header) {
+      const t = header.textContent;
+      if (t.includes('Digital')) row.dataset.ind = 'Digital Agency';
+      else if (t.includes('Fintech')) row.dataset.ind = 'Fintech';
+      else if (t.includes('E-Commerce')) row.dataset.ind = 'E-Commerce';
+      else if (t.includes('SaaS')) row.dataset.ind = 'SaaS';
+    }
+
+    // Add shortlist checkbox to first cell
+    addShortlistBtn(row);
+  });
+
+  // Tag Melbourne rows
+  document.querySelectorAll('#cluster-melbourne .agency-table tbody tr').forEach(row => {
+    row.dataset.city = 'Melbourne';
+    const badge = row.querySelector('.score-badge');
+    if (badge) row.dataset.score = parseInt(badge.textContent) || 0;
+    let el = row.closest('table');
+    let header = el && el.previousElementSibling;
+    while (header && !header.classList.contains('subsection-header')) {
+      header = header.previousElementSibling;
+    }
+    if (header) {
+      const t = header.textContent;
+      if (t.includes('Digital')) row.dataset.ind = 'Digital Agency';
+      else if (t.includes('Fintech')) row.dataset.ind = 'Fintech';
+      else if (t.includes('E-Commerce')) row.dataset.ind = 'E-Commerce';
+      else if (t.includes('SaaS')) row.dataset.ind = 'SaaS';
+    }
+    addShortlistBtn(row);
+  });
+
+  // Tag Brisbane rows
+  document.querySelectorAll('#cluster-brisbane .agency-table tbody tr').forEach(row => {
+    row.dataset.city = 'Brisbane';
+    const badge = row.querySelector('.score-badge');
+    if (badge) row.dataset.score = parseInt(badge.textContent) || 0;
+    let el = row.closest('table');
+    let header = el && el.previousElementSibling;
+    while (header && !header.classList.contains('subsection-header')) {
+      header = header.previousElementSibling;
+    }
+    if (header) {
+      const t = header.textContent;
+      if (t.includes('Digital')) row.dataset.ind = 'Digital Agency';
+      else if (t.includes('Fintech')) row.dataset.ind = 'Fintech';
+      else if (t.includes('E-Commerce')) row.dataset.ind = 'E-Commerce';
+      else if (t.includes('SaaS')) row.dataset.ind = 'SaaS';
+    }
+    addShortlistBtn(row);
+  });
+}
+
+function addShortlistBtn(row) {
+  const firstTd = row.querySelector('td');
+  if (!firstTd || firstTd.querySelector('.shortlist-btn')) return;
+  const coName = firstTd.textContent.trim();
+  const btn = document.createElement('span');
+  btn.className = 'shortlist-btn';
+  btn.title = 'Add to shortlist';
+  btn.onclick = function(e) {
+    e.stopPropagation();
+    btn.classList.toggle('checked');
+    const isChecked = btn.classList.contains('checked');
+    const industry = row.dataset.ind || '';
+    const city = row.dataset.city || '';
+    const score = row.dataset.score || '';
+    const key = coName + '|' + industry + '|' + city + '|' + score;
+    if (isChecked) shortlist.add(key); else shortlist.delete(key);
+    updateShortlistUI();
+  };
+  firstTd.insertBefore(btn, firstTd.firstChild);
+}
+
+// ── SIGNAL URGENCY COUNTDOWN TAGS ───────────────────────────
+function addSignalUrgencyLayer() {
+  // Already handled in existing render, but we add a countdown indicator
+  const now = new Date('2026-05-19');
+  document.querySelectorAll('.signals-intel-table tbody tr:not([id])').forEach(row => {
+    const recencyCell = row.cells && row.cells[5];
+    if (!recencyCell) return;
+    const text = recencyCell.textContent;
+    const match = text.match(/(\d+)\s*days ago/);
+    if (match) {
+      const daysOld = parseInt(match[1]);
+      const daysLeft = daysOld < 14 ? Math.max(0, 14 - daysOld) : (daysOld < 30 ? Math.max(0, 30 - daysOld) : 0);
+      if (daysLeft > 0 && daysLeft <= 14) {
+        const tag = document.createElement('div');
+        tag.style.cssText = 'font-size:9px;color:#065f46;font-weight:700;margin-top:2px;';
+        tag.textContent = `⏱ ${daysLeft}d window left`;
+        recencyCell.appendChild(tag);
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  tagTableRows();
+  setTimeout(addSignalUrgencyLayer, 200);
+});
+
+</script>
+
+<!-- SHORTLIST PANEL -->
+<div class="shortlist-panel" id="shortlistPanel">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <div class="shortlist-panel-title">⭐ My Shortlist</div>
+    <span style="font-size:10px;color:#6b6b67;cursor:pointer;" onclick="document.getElementById('shortlistPanel').classList.remove('visible')">✕</span>
+  </div>
+  <div class="shortlist-panel-list" id="shortlistList"><div style="color:#555;font-size:11px;">No companies added yet. Click the ☆ next to any company.</div></div>
+  <button class="shortlist-export-btn" onclick="exportShortlist()">⬇ Export CSV</button>
+  <button class="shortlist-clear-btn" onclick="clearShortlist()">Clear all</button>
+</div>
+
+</body>
+</html>

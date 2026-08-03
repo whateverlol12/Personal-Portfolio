@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgamiSoft UI/UX Consultancy | Zabir Alam</title>
+<meta name="description" content="UI/UX consultancy for AgamiSoft's ProPatrix product — Main Dashboard, Lead Management, and AI Insights interactive specs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2308a9b6'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='58' font-weight='700' fill='white' text-anchor='middle'%3EZ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --turquoise:#08a9b6;
+    --turquoise-light:#0bafbe;
+    --turquoise-deep:#066b73;
+    --white:#ffffff;
+    --charcoal:#1e1f21;
+    --charcoal-soft:#2c2e31;
+    --line:rgba(30,31,33,.12);
+    --ink-soft:rgba(30,31,33,.62);
+
+    --font-display:"Bricolage Grotesque","Segoe UI",sans-serif;
+    --font-body:"IBM Plex Sans","Segoe UI",sans-serif;
+    --font-mono:"IBM Plex Mono","Courier New",monospace;
+    --ease:cubic-bezier(.22,.88,.30,1);
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  body{
+    margin:0;background:var(--charcoal);color:var(--white);
+    font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none;}
+  h1,h2,h3{font-family:var(--font-display);margin:0;font-weight:700;letter-spacing:-.01em;}
+
+  .top{
+    background:radial-gradient(120% 160% at 10% -20%, var(--turquoise-light) 0%, var(--turquoise) 46%, var(--turquoise-deep) 100%);
+    color:var(--charcoal);padding:2.75rem clamp(1.25rem,4vw,3rem) 2.25rem;
+  }
+  .wrap{max-width:76rem;margin:0 auto;}
+  .back{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.76rem;letter-spacing:.04em;text-transform:uppercase;color:var(--charcoal);opacity:.75;margin-bottom:1.25rem;}
+  .back:hover{opacity:1;}
+  .eyebrow{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,255,255,.55);border:1px solid rgba(30,31,33,.18);padding:.4rem .8rem;border-radius:999px;margin-bottom:1rem;}
+  .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--turquoise-deep);}
+  h1{font-size:clamp(1.8rem,3.6vw,2.6rem);letter-spacing:-.02em;margin-bottom:.75rem;}
+  .top p{max-width:62ch;font-size:1.02rem;color:rgba(30,31,33,.78);margin:0;}
+  .top-meta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.5rem;}
+  .meta-pill{font-family:var(--font-mono);font-size:.74rem;background:rgba(255,255,255,.7);border:1px solid rgba(30,31,33,.16);border-radius:999px;padding:.4rem .85rem;}
+
+  .note{
+    max-width:76rem;margin:2rem auto 0;padding:1.1rem 1.4rem;border-radius:1.1rem;
+    background:var(--charcoal-soft);border:1px solid rgba(255,255,255,.08);
+    font-size:.88rem;color:rgba(255,255,255,.72);line-height:1.6;
+  }
+  .note b{color:var(--turquoise-light);}
+
+  .tabs{
+    max-width:76rem;margin:2rem auto 0;padding-inline:clamp(1.25rem,4vw,3rem);
+    display:flex;gap:.6rem;flex-wrap:wrap;
+  }
+  .tab-btn{
+    font-family:var(--font-mono);font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;
+    background:var(--charcoal-soft);border:1.5px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+    padding:.75rem 1.1rem;border-radius:999px;cursor:pointer;transition:all .3s var(--ease);
+    display:flex;align-items:center;gap:.5rem;
+  }
+  .tab-btn .n{font-family:var(--font-mono);font-size:.68rem;opacity:.6;}
+  .tab-btn:hover{border-color:var(--turquoise);color:#fff;}
+  .tab-btn.is-active{background:var(--turquoise);border-color:var(--turquoise);color:var(--charcoal);}
+  .tab-btn.is-active .n{opacity:.65;}
+
+  .frame-wrap{
+    max-width:76rem;margin:1.25rem auto 3rem;padding-inline:clamp(1.25rem,4vw,3rem);
+  }
+  .frame-shell{
+    background:var(--white);border-radius:1.5rem;overflow:hidden;
+    box-shadow:0 30px 60px -24px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);
+  }
+  .frame-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.85rem 1.2rem;background:#f3f2ee;border-bottom:1px solid var(--line);color:var(--charcoal);
+  }
+  .frame-bar-title{font-family:var(--font-mono);font-size:.78rem;font-weight:600;letter-spacing:.02em;}
+  .frame-bar-link{font-family:var(--font-mono);font-size:.72rem;color:var(--turquoise-deep);letter-spacing:.02em;}
+  .frame-bar-link:hover{text-decoration:underline;}
+  iframe{
+    display:block;width:100%;height:min(78vh,880px);border:0;background:#fff;
+  }
+  .panel{display:none;}
+  .panel.is-active{display:block;}
+
+  @media (max-width:640px){
+    iframe{height:70vh;}
+    .tabs{gap:.45rem;}
+    .tab-btn{padding:.65rem .9rem;font-size:.72rem;}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="wrap">
+    <a class="back" href="Index.html">← Back to portfolio</a>
+    <span class="eyebrow">UI/UX Consultancy · AgamiSoft</span>
+    <h1>ProPatrix Interactive Specs</h1>
+    <p>Three clickable, fully interactive UI/UX specifications built and delivered as a consultant to AgamiSoft, covering the Main Dashboard, Lead Management, and AI Insights surfaces of their ProPatrix product. Each spec doubles as functional documentation, so engineering, design, and stakeholders review the same interactive artifact rather than static mockups.</p>
+    <div class="top-meta">
+      <span class="meta-pill">Role: UI/UX Consultant</span>
+      <span class="meta-pill">Client: AgamiSoft</span>
+      <span class="meta-pill">3 interactive specs</span>
+      <span class="meta-pill">Loom walkthrough directed for outreach &amp; landing page</span>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>Scope note:</b> Beyond the specs below, this engagement included directing a Loom product walkthrough now used in AgamiSoft's outbound outreach and on the live ProPatrix landing page. Use the tabs below to move between the three specs, or open any one in a new tab from its own link in the frame header.
+</div>
+
+<div class="tabs" role="tablist" aria-label="ProPatrix spec selector">
+  <button class="tab-btn is-active" data-target="panel-dashboard" role="tab" aria-selected="true">
+    <span class="n">01</span> Main Dashboard
+  </button>
+  <button class="tab-btn" data-target="panel-leads" role="tab" aria-selected="false">
+    <span class="n">02</span> Lead Management
+  </button>
+  <button class="tab-btn" data-target="panel-insights" role="tab" aria-selected="false">
+    <span class="n">03</span> AI Insights
+  </button>
+</div>
+
+<div class="frame-wrap">
+
+  <div class="panel is-active" id="panel-dashboard">
+    <div class="frame-shell">
+      <div class="frame-bar">
+        <span class="frame-bar-title">Main_Dashboard_Interactive_Prototype.html</span>
+        <a class="frame-bar-link" href="Main_Dashboard_Interactive_Prototype.html" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </div>
+      <iframe src="Main_Dashboard_Interactive_Prototype.html" title="ProPatrix Main Dashboard Interactive Spec" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-leads">
+    <div class="frame-shell">
+      <div class="frame-bar">
+        <span class="frame-bar-title">Lead_Management_Interactive_Prototype.html</span>
+        <a class="frame-bar-link" href="Lead_Management_Interactive_Prototype.html" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </div>
+      <iframe src="Lead_Management_Interactive_Prototype.html" title="ProPatrix Lead Management Interactive Spec" loading="lazy"></iframe>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-insights">
+    <div class="frame-shell">
+      <div class="frame-bar">
+        <span class="frame-bar-title">AI_Insights_Interactive_Prototype.html</span>
+        <a class="frame-bar-link" href="AI_Insights_Interactive_Prototype.html" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </div>
+      <iframe src="AI_Insights_Interactive_Prototype.html" title="ProPatrix AI Insights Interactive Spec" loading="lazy"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => { t.classList.remove('is-active'); t.setAttribute('aria-selected','false'); });
+      panels.forEach(p => p.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      tab.setAttribute('aria-selected','true');
+      document.getElementById(tab.dataset.target).classList.add('is-active');
+    });
+  });
+</script>
+
+</body>
+</html>
